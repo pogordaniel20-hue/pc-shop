@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produse – PC Shop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">⚡</span> PC Shop
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Acasă</a>
+        <a href="produse.html" class="active">Produse</a>
+        <a href="cart.html" class="cart-link">
+          Coș
+          <span id="cart-count" class="cart-badge">0</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Products Page -->
+  <section class="section page-section">
+    <div class="container">
+      <h1 class="page-title">Toate Produsele</h1>
+      
+      <!-- Filters -->
+      <div class="filters">
+        <button class="filter-btn active" data-category="all">Toate</button>
+        <button class="filter-btn" data-category="gpu">Plăci Video</button>
+        <button class="filter-btn" data-category="cpu">Procesoare</button>
+        <button class="filter-btn" data-category="storage">Stocare</button>
+        <button class="filter-btn" data-category="ram">Memorie RAM</button>
+      </div>
+
+      <!-- Search -->
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Caută produse..." class="search-input">
+      </div>
+
+      <!-- Products Grid -->
+      <div id="products-grid" class="product-grid"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>© 2025 PC Shop. Toate drepturile rezervate.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

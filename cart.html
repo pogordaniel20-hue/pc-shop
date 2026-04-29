@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coș – PC Shop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">⚡</span> PC Shop
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Acasă</a>
+        <a href="produse.html">Produse</a>
+        <a href="cart.html" class="cart-link active">
+          Coș
+          <span id="cart-count" class="cart-badge">0</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Cart Page -->
+  <section class="section page-section">
+    <div class="container">
+      <h1 class="page-title">Coșul Tău</h1>
+      
+      <div class="cart-layout">
+        <!-- Cart Items -->
+        <div class="cart-items" id="cart-items">
+          <!-- Items loaded via JS -->
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="cart-summary" id="cart-summary">
+          <h3>Sumar Comandă</h3>
+          <div class="summary-row">
+            <span>Subtotal:</span>
+            <span id="subtotal">0 MDL</span>
+          </div>
+          <div class="summary-row">
+            <span>Livrare:</span>
+            <span id="shipping">0 MDL</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total:</span>
+            <span id="total">0 MDL</span>
+          </div>
+          <button class="btn btn-primary btn-full" id="checkout-btn">Finalizează Comanda</button>
+          <button class="btn btn-outline btn-full" id="clear-cart-btn">Golește Coșul</button>
+        </div>
+      </div>
+
+      <!-- Empty Cart Message -->
+      <div id="empty-cart" class="empty-cart" style="display: none;">
+        <div class="empty-cart-icon">🛒</div>
+        <h2>Coșul tău e gol</h2>
+        <p>Adaugă produse pentru a continua</p>
+        <a href="produse.html" class="btn btn-primary">Vezi Produsele</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>© 2025 PC Shop. Toate drepturile rezervate.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
