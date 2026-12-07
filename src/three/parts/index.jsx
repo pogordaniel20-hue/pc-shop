@@ -11,6 +11,12 @@ import Cooler from './Cooler'
 import AIO from './AIO'
 import PSU from './PSU'
 import Case from './Case'
+import Phone from './Phone'
+import Laptop from './Laptop'
+import Watch from './Watch'
+import { Earbuds, Headphones } from './Audio'
+import { Keyboard, Monitor, Mouse } from './Peripherals'
+import { Charger, PowerBank } from './Power'
 import { bySlug } from '../../data/products'
 
 const MODELS = {
@@ -45,7 +51,11 @@ const MODELS = {
 }
 
 // piesele din stocul extins își spun seria în catalog (look = [tip, parametri])
-const KINDS = { gpu: GPU, cpu: CPU, ram: RAM, ssd: SSD, board: Board, cooler: Cooler, aio: AIO, psu: PSU, case: Case }
+const KINDS = {
+  gpu: GPU, cpu: CPU, ram: RAM, ssd: SSD, board: Board, cooler: Cooler, aio: AIO, psu: PSU, case: Case,
+  phone: Phone, laptop: Laptop, watch: Watch, headphones: Headphones, earbuds: Earbuds,
+  mouse: Mouse, keyboard: Keyboard, monitor: Monitor, charger: Charger, powerbank: PowerBank,
+}
 const modelOf = (id) => {
   if (MODELS[id]) return MODELS[id]
   const look = bySlug(id)?.look

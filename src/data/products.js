@@ -3,11 +3,21 @@
 // compatibilitate (fits): socket pentru procesor, placă și cooler, tipul memoriei.
 import photos from './photos.json'
 import credits from './credits.json'
+import { devices } from './devices'
 
+// ordinea contează: „Recomandate” ia câte un produs din fiecare categorie, în ordinea asta
 export const CATEGORIES = [
-  { id: 'all', label: 'Toate', one: 'Componentă' },
+  { id: 'all', label: 'Toate', one: 'Produs' },
+  { id: 'phone', label: 'Telefoane', one: 'Telefon' },
+  { id: 'laptop', label: 'Laptopuri', one: 'Laptop' },
   { id: 'gpu', label: 'Plăci video', one: 'Placă video' },
+  { id: 'audio', label: 'Căști', one: 'Căști' },
+  { id: 'watch', label: 'Ceasuri', one: 'Ceas smart' },
   { id: 'cpu', label: 'Procesoare', one: 'Procesor' },
+  { id: 'monitor', label: 'Monitoare', one: 'Monitor' },
+  { id: 'periph', label: 'Mouse și tastaturi', one: 'Periferic' },
+  { id: 'tablet', label: 'Tablete', one: 'Tabletă' },
+  { id: 'charge', label: 'Încărcare', one: 'Încărcare' },
   { id: 'board', label: 'Plăci de bază', one: 'Placă de bază' },
   { id: 'ram', label: 'Memorie', one: 'Memorie RAM' },
   { id: 'storage', label: 'Stocare', one: 'SSD' },
@@ -15,6 +25,15 @@ export const CATEGORIES = [
   { id: 'power', label: 'Surse', one: 'Sursă' },
   { id: 'case', label: 'Carcase', one: 'Carcasă' },
 ]
+// pentru ce e produsul: componente de PC, de laptop sau de telefon
+export const PLATFORMS = [
+  { id: 'all', label: 'Toate' },
+  { id: 'pc', label: 'Pentru PC' },
+  { id: 'laptop', label: 'Pentru laptop' },
+  { id: 'phone', label: 'Pentru telefon' },
+]
+export const forPlatform = (p, platform) => platform === 'all' || p.for.includes(platform)
+
 export const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.one ?? ''
 
 const single = (label, v) => ({ label, values: [{ v, d: 0 }] })
@@ -545,7 +564,7 @@ const catalog = [
   },
 ]
 
-const CODE = { gpu: 'GPU', cpu: 'CPU', board: 'MB', ram: 'RAM', storage: 'SSD', cooling: 'COOL', power: 'PSU', case: 'CASE' }
+const CODE = { phone: 'TEL', tablet: 'TAB', laptop: 'LAP', watch: 'WCH', audio: 'AUD', periph: 'PER', monitor: 'MON', charge: 'CHG', gpu: 'GPU', cpu: 'CPU', board: 'MB', ram: 'RAM', storage: 'SSD', cooling: 'COOL', power: 'PSU', case: 'CASE' }
 const seen = {}
 
 // anul lansării pe piață, pentru ordonarea „Cele mai noi”
@@ -620,7 +639,7 @@ const YEARS = {
   'rtx-5070ti-gamerock': 2025,
 }
 
-export const products = catalog.map((p, i) => {
+export const products = [...catalog, ...devices].map((p, i) => {
   seen[p.cat] = (seen[p.cat] ?? 0) + 1
   return {
     ...p,
@@ -629,7 +648,9 @@ export const products = catalog.map((p, i) => {
     rank: (seen[p.cat] - 1) * 100 + CATEGORIES.findIndex((c) => c.id === p.cat),
     code: `${CODE[p.cat]} ${String(seen[p.cat]).padStart(2, '0')}`,
     fits: p.fits ?? [],
-    year: YEARS[p.id] ?? 2024,
+    year: p.year ?? YEARS[p.id] ?? 2024,
+    // SSD-urile M.2 merg și în laptopuri; restul pieselor vechi sunt pentru PC
+    for: p.for ?? (p.cat === 'storage' ? ['pc', 'laptop'] : ['pc']),
     photo: photos[p.id] ? `/img/products/${p.id}.webp` : null,
     aspect: photos[p.id] ?? 1,
     credit: credits.find((c) => c.id === p.id),
@@ -654,10 +675,11 @@ export function matches(p, query) {
 }
 
 // lista vizibilă pe perete: categorie, marcă, căutare, favorite și ordonare
-export function visibleProducts({ filter = 'all', brand = 'all', query = '', sort = 'featured', onlyFav = false, favorites = [], priceMin = null, priceMax = null }) {
+export function visibleProducts({ filter = 'all', brand = 'all', query = '', sort = 'featured', onlyFav = false, favorites = [], priceMin = null, priceMax = null, platform = 'all' }) {
   const list = products.filter(
     (p) =>
       (filter === 'all' || p.cat === filter) &&
+      forPlatform(p, platform) &&
       (brand === 'all' || p.brand === brand) &&
       (!onlyFav || favorites.includes(p.id)) &&
       (priceMin == null || p.price >= priceMin) &&

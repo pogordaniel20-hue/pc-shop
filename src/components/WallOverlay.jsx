@@ -2,8 +2,8 @@
 // starea goală și bara de derulare a peretelui.
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Plus, RotateCcw } from 'lucide-react'
-import { BRANDS, CATEGORIES, products } from '../data/products'
+import { Cpu, LayoutGrid, Laptop, Plus, RotateCcw, Smartphone } from 'lucide-react'
+import { BRANDS, CATEGORIES, PLATFORMS, forPlatform, products } from '../data/products'
 import { PAGE, useMatches, useShop, useVisible } from '../store/useShop'
 import { EASE, fadeIn } from './ui'
 import { view } from '../three/layout'
@@ -31,18 +31,46 @@ const toNum = (v) => {
   return Number.isFinite(n) ? n : null
 }
 
-// ordonarea și intervalul de preț, deasupra listei de mărci
+const PLATFORM_ICON = { all: LayoutGrid, pc: Cpu, laptop: Laptop, phone: Smartphone }
+// categoriile care au produse pentru platforma aleasă
+export const categoriesFor = (platform) => CATEGORIES.filter((c) => c.id === 'all' || products.some((p) => p.cat === c.id && forPlatform(p, platform)))
+
+// platforma, ordonarea și intervalul de preț, deasupra listei de mărci
 function RailControls() {
+  const platform = useShop((s) => s.platform)
   const sort = useShop((s) => s.sort)
   const priceMin = useShop((s) => s.priceMin)
   const priceMax = useShop((s) => s.priceMax)
-  const { setSort, setPrice } = useShop.getState()
+  const { setSort, setPrice, setPlatform, setFilter } = useShop.getState()
+  const pickPlatform = (id) => {
+    // categoria aleasă poate să nu existe pentru platforma nouă
+    const f = useShop.getState().filter
+    if (f !== 'all' && !categoriesFor(id).some((c) => c.id === f)) setFilter('all')
+    setPlatform(id)
+  }
   const go = (fn) => {
     fn()
     view.target = 0
   }
   return (
     <>
+      <p className="rail-title">Pentru</p>
+      <ul className="rail-sorts">
+        {PLATFORMS.map((o) => {
+          const Icon = PLATFORM_ICON[o.id]
+          const n = products.filter((p) => forPlatform(p, o.id)).length
+          return (
+            <li key={o.id}>
+              <button type="button" className={`rail-opt rail-platform${platform === o.id ? ' is-on' : ''}`} aria-pressed={platform === o.id} onClick={() => go(() => pickPlatform(o.id))}>
+                <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span className="rail-name">{o.label}</span>
+                <span className="rail-count tabular">{n}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+
       <p className="rail-title">Ordonează</p>
       <ul className="rail-sorts">
         {SORTS.map((o) => (
@@ -93,8 +121,10 @@ function RailControls() {
 function BrandRail() {
   const brand = useShop((s) => s.brand)
   const filter = useShop((s) => s.filter)
+  const platform = useShop((s) => s.platform)
   const { setBrand, setFilter, setQuery } = useShop.getState()
-  const inCat = (b) => products.filter((p) => p.brand === b && (filter === 'all' || p.cat === filter)).length
+  const scope = (p) => (filter === 'all' || p.cat === filter) && forPlatform(p, platform)
+  const inCat = (b) => products.filter((p) => p.brand === b && scope(p)).length
   const pick = (b) => {
     setQuery('')
     // dacă firma n-are nimic în categoria aleasă, arătăm toate piesele ei
@@ -111,7 +141,7 @@ function BrandRail() {
           <button type="button" className={`rail-item${brand === 'all' ? ' is-on' : ''}`} aria-pressed={brand === 'all'} onClick={() => pick('all')}>
             <span className="rail-mark" aria-hidden="true">∗</span>
             <span className="rail-name">Toate</span>
-            <span className="rail-count tabular">{filter === 'all' ? products.length : products.filter((p) => p.cat === filter).length}</span>
+            <span className="rail-count tabular">{products.filter(scope).length}</span>
           </button>
         </li>
         {BRANDS.map((b) => {
@@ -148,9 +178,11 @@ export function WallOverlay() {
   const units = all.reduce((n, p) => n + p.stock, 0)
   const left = all.length - list.length
   const priced = useShop((s) => s.priceMin != null || s.priceMax != null)
-  const filtered = filter !== 'all' || brand !== 'all' || query || onlyFav || priced || sort !== 'featured'
+  const platform = useShop((s) => s.platform)
+  const filtered = filter !== 'all' || platform !== 'all' || brand !== 'all' || query || onlyFav || priced || sort !== 'featured'
   // mărcile care au produse în categoria aleasă
-  const brandChoices = BRANDS.filter((b) => products.some((p) => p.brand === b && (filter === 'all' || p.cat === filter)))
+  const brandChoices = BRANDS.filter((b) => products.some((p) => p.brand === b && (filter === 'all' || p.cat === filter) && forPlatform(p, platform)))
+  const chips = categoriesFor(platform)
 
   return (
     <motion.section className="wall-ui" {...fadeIn}>
@@ -160,7 +192,7 @@ export function WallOverlay() {
           <span className="eyebrow-line" aria-hidden="true" />
           <span>Modele 3D la scară reală</span>
         </p>
-        <h1>{onlyFav ? 'Favoritele tale' : query ? `„${query}”` : brand !== 'all' ? `Toate piesele ${brand}` : 'Componente, văzute de aproape'}</h1>
+        <h1>{onlyFav ? 'Favoritele tale' : query ? `„${query}”` : brand !== 'all' ? `Toate piesele ${brand}` : 'Tehnică, văzută de aproape'}</h1>
         <dl className="stats">
           <div>
             <dt>piese</dt>
@@ -196,7 +228,7 @@ export function WallOverlay() {
 
       <div className="wall-foot">
         <div className="chips" role="group" aria-label="Filtrează după categorie">
-          {CATEGORIES.map((c) => (
+          {chips.map((c) => (
             <button key={c.id} type="button" className={`chip${filter === c.id ? ' is-on' : ''}`} aria-pressed={filter === c.id} onClick={() => setFilter(c.id)}>
               {filter === c.id && <motion.span layoutId="chip-bg" className="chip-bg" transition={{ duration: 0.22, ease: EASE }} />}
               <span className="chip-label">{c.label}</span>

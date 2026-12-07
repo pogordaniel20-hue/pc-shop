@@ -20,6 +20,8 @@ export const useShop = create(
       // starea showroom-ului (nu se salvează)
       filter: 'all',
       brand: 'all',
+      // pentru ce dispozitiv: all, pc, laptop, phone
+      platform: 'all',
       query: '',
       sort: 'featured',
       onlyFav: false,
@@ -56,12 +58,13 @@ export const useShop = create(
       clear: () => set({ cart: [] }),
 
       setFilter: (filter) => set({ filter, focusId: null, limit: PAGE }),
+      setPlatform: (platform) => set({ platform, focusId: null, limit: PAGE }),
       setBrand: (brand) => set({ brand, focusId: null, limit: PAGE }),
       setQuery: (query) => set({ query, focusId: null, limit: PAGE }),
       setSort: (sort) => set({ sort, limit: PAGE }),
       setPrice: (priceMin, priceMax) => set({ priceMin, priceMax, focusId: null, limit: PAGE }),
       setOnlyFav: (onlyFav) => set({ onlyFav, focusId: null, limit: PAGE }),
-      resetFilters: () => set({ filter: 'all', brand: 'all', query: '', onlyFav: false, sort: 'featured', priceMin: null, priceMax: null, focusId: null, limit: PAGE }),
+      resetFilters: () => set({ filter: 'all', brand: 'all', platform: 'all', query: '', onlyFav: false, sort: 'featured', priceMin: null, priceMax: null, focusId: null, limit: PAGE }),
       showMore: () => set((s) => ({ limit: s.limit + PAGE })),
       toggleFav: (id) => {
         const on = get().favorites.includes(id)
@@ -102,7 +105,7 @@ export function useVariant(id) {
 let memoKey = ''
 let memoList = []
 export function selectMatches(s) {
-  const key = [s.filter, s.brand, s.query, s.sort, s.onlyFav, s.onlyFav ? s.favorites.join() : '', s.priceMin, s.priceMax].join('|')
+  const key = [s.filter, s.platform, s.brand, s.query, s.sort, s.onlyFav, s.onlyFav ? s.favorites.join() : '', s.priceMin, s.priceMax].join('|')
   if (key !== memoKey) {
     memoKey = key
     memoList = visibleProducts(s)
