@@ -5,7 +5,7 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { M, label, pcb } from './kit'
-import { Box } from './bits'
+import { Box, Boxes, Cyls } from './bits'
 
 const W = 244
 const H = 305
@@ -88,6 +88,63 @@ export default function Board({ theme = 'strix', chip, title, socket }) {
   const chipMat = M.map(`chip:${theme}${sku}`, chipLabel, { metalness: t.heatMetal * 0.85, roughness: 0.32 })
   const heatSide = M.metal(t.heat, 0.32)
 
+  // porturile din spate, pe fața carcasei I/O dinspre exterior
+  const ioMat = M.map(
+    'board-io',
+    label({
+      key: 'board-io',
+      w: 1080,
+      h: 320,
+      bg: '#17181b',
+      draw: (g, w, h) => {
+        const port = (x, y, pw, ph, c, inner = '#050505') => {
+          g.fillStyle = '#8f949a'
+          g.fillRect(x - 2, y - 2, pw + 4, ph + 4)
+          g.fillStyle = inner
+          g.fillRect(x, y, pw, ph)
+          if (c) {
+            g.fillStyle = c
+            g.fillRect(x + 6, y + ph * 0.55, pw - 12, ph * 0.22)
+          }
+        }
+        // antene Wi-Fi, butoane, USB-uri pe coloane, RJ45, HDMI și DP, mufele audio
+        for (const y of [60, 240]) {
+          g.fillStyle = '#c9a54a'
+          g.beginPath()
+          g.arc(60, y, 22, 0, Math.PI * 2)
+          g.fill()
+          g.fillStyle = '#3a3a3a'
+          g.beginPath()
+          g.arc(60, y, 9, 0, Math.PI * 2)
+          g.fill()
+        }
+        port(120, 40, 60, 34, null, '#2a2b2e')
+        port(120, 100, 60, 34, null, '#2a2b2e')
+        for (let c = 0; c < 4; c++)
+          for (let r = 0; r < 3; r++) port(220 + c * 110, 40 + r * 90, 80, 34, ['#1f5fd6', '#d0201d', '#1f5fd6', '#0d0d0d'][(c + r) % 4])
+        port(670, 40, 90, 74, null)
+        g.fillStyle = '#c9a54a'
+        for (let i = 0; i < 8; i++) g.fillRect(680 + i * 9, 48, 5, 18)
+        port(670, 170, 90, 34, null)
+        port(670, 230, 90, 34, null)
+        const jack = ['#7ac943', '#f0f0f0', '#4aa3df', '#ff5b5b', '#444']
+        jack.forEach((c, i) => {
+          const x = 830 + (i % 2) * 90
+          const y = 60 + Math.floor(i / 2) * 90
+          g.fillStyle = c
+          g.beginPath()
+          g.arc(x, y, 28, 0, Math.PI * 2)
+          g.fill()
+          g.fillStyle = '#050505'
+          g.beginPath()
+          g.arc(x, y, 12, 0, Math.PI * 2)
+          g.fill()
+        })
+      },
+    }),
+    { roughness: 0.45, metalness: 0.3 },
+  )
+
   const slotMat = M.plastic(t.slot, 0.4)
   const latchMat = M.plastic(t.latch, 0.4)
 
@@ -168,6 +225,22 @@ export default function Board({ theme = 'strix', chip, title, socket }) {
         </mesh>
       ))}
 
+      {/* detaliile mărunte: bobine, mufe de alimentare, SATA, pini, audio, baterie, cleme, LED-uri */}
+      <Boxes mat={M.plastic('#2b2c30', 0.62)} items={CHOKES} />
+      <Boxes mat={M.plastic('#0e0e10', 0.5)} items={CONNECTORS} />
+      <Boxes mat={M.plastic('#000000', 0.9)} items={PIN_HOLES} />
+      <Boxes mat={M.gold()} items={HEADER_PINS} />
+      <Boxes mat={M.plastic('#f1f1f1', 0.5)} items={FAN_HEADERS} />
+      <Boxes mat={latchMat} items={PCIE_LATCHES} />
+      <Boxes mat={M.glow('qled', { emissive: '#ff8a3d', emissiveIntensity: 1.4 })} items={QLED} />
+      <Cyls mat={M.metal('#c9a54a', 0.35)} items={AUDIO_CAPS} />
+      <Cyls mat={M.nickel()} items={COIN} />
+      <Cyls mat={M.nickel()} items={M2_SCREWS} />
+      <group position={[-W / 2 + 1.9, H / 2 - 70, 17]} rotation-y={-Math.PI / 2}>
+        <mesh material={ioMat} rotation-z={Math.PI / 2}>
+          <planeGeometry args={[108, 32]} />
+        </mesh>
+      </group>
       {[
         [-W / 2 + 7, H / 2 - 10],
         [W / 2 - 50, H / 2 - 10],
@@ -183,5 +256,48 @@ export default function Board({ theme = 'strix', chip, title, socket }) {
     </group>
   )
 }
+
+/* ---------- piese mărunte, în coordonatele plăcii (x, y, z, w, h, d) ---------- */
+const SX = 12
+const SY = 72
+// bobinele fazelor VRM, pe lângă radiatoare
+const CHOKES = [
+  ...Array.from({ length: 8 }, (_, i) => [SX - 35, SY - 28 + i * 8, 3.8, 7, 7, 6]),
+  ...Array.from({ length: 7 }, (_, i) => [SX - 24 + i * 9, SY + 36.5, 3.8, 7, 5, 6]),
+]
+// mufele: 24 pini (dreapta), 2 × 8 pini EPS (sus), patru SATA, baza pinilor din față
+const header = (xc, cols, y = -H / 2 + 7) => {
+  const base = [xc, y, 2.05, cols * 2.54, 2 * 2.54, 2.5]
+  const pins = []
+  for (let c = 0; c < cols; c++) for (let r = 0; r < 2; r++) pins.push([xc + (c - (cols - 1) / 2) * 2.54, y + (r - 0.5) * 2.54, 4.6, 0.64, 0.64, 6])
+  return { base, pins }
+}
+const HEADERS = [header(-82, 5), header(-48, 5), header(-14, 10), header(30, 5), header(70, 5), header(100, 5)]
+const CONNECTORS = [
+  [-W / 2 + 44, H / 2 - 8, 5.8, 18, 9, 10],
+  [-W / 2 + 64, H / 2 - 8, 5.8, 18, 9, 10],
+  ...[-50, -59].flatMap((y) => [[W / 2 - 7, y, 3.8, 10, 7.5, 6], [W / 2 - 7, y, 10.2, 10, 7.5, 6]]),
+  ...HEADERS.map((h) => h.base),
+]
+const PIN_HOLES = [
+  [W / 2 - 8, SY - 10, 12.85, 7, 48, 0.2],
+  [-W / 2 + 44, H / 2 - 8, 10.85, 15, 6, 0.2],
+  [-W / 2 + 64, H / 2 - 8, 10.85, 15, 6, 0.2],
+]
+const HEADER_PINS = HEADERS.flatMap((h) => h.pins)
+const FAN_HEADERS = [
+  [-30, H / 2 - 6, 3.8, 10, 5, 6],
+  [40, H / 2 - 6, 3.8, 10, 5, 6],
+  [W / 2 - 6, 20, 3.8, 5, 10, 6],
+  [W / 2 - 6, -110, 3.8, 5, 10, 6],
+]
+// clemele de la capătul sloturilor PCIe
+const PCIE_LATCHES = [-20, -66, -112].map((y) => [-14 + 47, y, 6.3, 6, 8, 10])
+// LED-urile de diagnoză (CPU, DRAM, VGA, BOOT), lângă mufa de 24 de pini
+const QLED = Array.from({ length: 4 }, (_, i) => [W / 2 - 54, SY - 80 + i * 4, 1.2, 2.2, 1.4, 0.8])
+// condensatoarele audio aurii, colțul din stânga jos
+const AUDIO_CAPS = Array.from({ length: 6 }, (_, i) => [-W / 2 + 14 + (i % 3) * 9, -H / 2 + 22 + Math.floor(i / 3) * 10, 4.8, 3.2, 8])
+const COIN = [[48, -18, 2.4, 10, 3.2]]
+const M2_SCREWS = [-43, -89].flatMap((y) => [[-12 - 44, y, 7, 1.6, 0.8], [-12 + 44, y, 7, 1.6, 0.8]])
 
 export const BOARD_SIZE = [244, 305, 40]

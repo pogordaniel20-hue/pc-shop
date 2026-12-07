@@ -24,6 +24,34 @@ export function Stack({ geo, mat, count, step, axis = 'x', offset = [0, 0, 0], .
   return <primitive object={mesh} {...props} />
 }
 
+// multe piese mărunte cu același material, într-un singur draw call:
+// items = [[x, y, z, w, h, d], …] pentru cutii; [[x, y, z, r, len], …] pentru cilindri culcați pe z
+const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1)
+const UNIT_CYL = new THREE.CylinderGeometry(1, 1, 1, 18).rotateX(Math.PI / 2)
+function instanced(geo, mat, items, toScale) {
+  const mesh = new THREE.InstancedMesh(geo, mat, items.length)
+  const m = new THREE.Matrix4()
+  const q = new THREE.Quaternion()
+  const p = new THREE.Vector3()
+  const s = new THREE.Vector3()
+  items.forEach((it, i) => {
+    p.set(it[0], it[1], it[2])
+    s.set(...toScale(it))
+    mesh.setMatrixAt(i, m.compose(p, q, s))
+  })
+  mesh.computeBoundingBox()
+  mesh.computeBoundingSphere()
+  return mesh
+}
+export function Boxes({ mat, items, ...props }) {
+  const mesh = useMemo(() => instanced(UNIT_BOX, mat, items, (it) => [it[3], it[4], it[5]]), [mat, items])
+  return <primitive object={mesh} {...props} />
+}
+export function Cyls({ mat, items, ...props }) {
+  const mesh = useMemo(() => instanced(UNIT_CYL, mat, items, (it) => [it[3], it[3], it[4]]), [mat, items])
+  return <primitive object={mesh} {...props} />
+}
+
 // derulează textura RGB după ceasul scenei (idempotent: oricâte modele o folosesc)
 export function useRgb(texture, speed = 0.12) {
   useFrame(({ clock }) => {

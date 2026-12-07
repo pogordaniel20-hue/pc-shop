@@ -3,8 +3,8 @@
 // mufe pe spate și etichete laterale. Fața cu ventilatorul privește spre +z. mm.
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { M, circlePath, extrude, label, roundRect } from './kit'
-import { Box } from './bits'
+import { FONT, M, circlePath, extrude, label, roundRect } from './kit'
+import { Box, Boxes, Cyls } from './bits'
 import { Rotor, fanHub } from './Fan'
 
 const THEMES = {
@@ -103,6 +103,75 @@ export default function PSU({ theme = 'sp12', name, rating }) {
     },
   })
   const backMat = M.map('psu-back', back, { roughness: 0.6 })
+  // grilajul în fagure al feței cu priza (desenat; priza și întrerupătorul stau în relief deasupra)
+  const vent = label({
+    key: 'psu-vent',
+    w: 1024,
+    h: 560,
+    bg: '#17181b',
+    draw: (g, w, h) => {
+      g.fillStyle = '#050506'
+      const r = 11
+      for (let row = 0; row * r * 1.6 < h; row++)
+        for (let col = 0; col * r * 1.85 < w; col++) {
+          const x = col * r * 1.85 + (row % 2 ? r * 0.92 : 0) + 8
+          const y = row * r * 1.6 + 10
+          if (x > w * 0.12 && x < w * 0.46 && y > h * 0.22 && y < h * 0.78) continue
+          if (x > w * 0.62 && x < w * 0.82 && y < h * 0.36) continue
+          g.beginPath()
+          for (let k = 0; k < 6; k++) {
+            const a = (k / 6) * Math.PI * 2 + Math.PI / 6
+            g.lineTo(x + Math.cos(a) * r * 0.78, y + Math.sin(a) * r * 0.78)
+          }
+          g.fill()
+        }
+    },
+  })
+  const ventMat = M.map('psu-vent', vent, { metalness: 0.5, roughness: 0.4 })
+  const switchMat = M.map(
+    'psu-switch',
+    label({ key: 'psu-switch', w: 256, h: 160, bg: '#1d1e22', lines: [{ text: 'I   O', x: 0.5, y: 0.5, size: 0.42, weight: 700, color: '#d8d9dc', align: 'center' }] }),
+    { roughness: 0.45 },
+  )
+  // tabelul de pe eticheta de dedesubt: tensiunile și curenții
+  const spec = label({
+    key: `psu-spec:${theme}${sku}`,
+    w: 1024,
+    h: 690,
+    bg: '#d9dadd',
+    draw: (g, w, h) => {
+      g.strokeStyle = '#2a2a2e'
+      g.lineWidth = 3
+      g.strokeRect(w * 0.05, h * 0.34, w * 0.9, h * 0.36)
+      for (let i = 1; i < 6; i++) {
+        g.beginPath()
+        g.moveTo(w * 0.05 + (i * w * 0.9) / 6, h * 0.34)
+        g.lineTo(w * 0.05 + (i * w * 0.9) / 6, h * 0.7)
+        g.stroke()
+      }
+      g.beginPath()
+      g.moveTo(w * 0.05, h * 0.52)
+      g.lineTo(w * 0.95, h * 0.52)
+      g.stroke()
+      g.fillStyle = '#1b1b1e'
+      g.font = `600 30px ${FONT}`
+      g.textAlign = 'center'
+      g.textBaseline = 'middle'
+      const watts = parseInt(t.lines[2].text, 10) || 850
+      const cells = [['DC OUTPUT', '+3.3V', '+5V', '+12V', '-12V', '+5Vsb'], ['MAX', '22A', '22A', `${Math.floor(watts / 12)}A`, '0.3A', '3A']]
+      cells.forEach((row, j) => row.forEach((c, i) => g.fillText(c, w * 0.05 + (i + 0.5) * ((w * 0.9) / 6), h * (0.43 + j * 0.18))))
+      g.font = `400 22px ${FONT}`
+      g.fillText('AC INPUT 100-240V~  15-7.5A  50/60Hz', w / 2, h * 0.78)
+      for (let i = 0; i < 5; i++) {
+        g.strokeRect(w * (0.1 + i * 0.17), h * 0.84, w * 0.11, h * 0.1)
+      }
+    },
+    lines: [
+      { text: t.lines[0].text, x: 0.05, y: 0.12, size: 0.09, weight: 800, color: '#111113' },
+      { text: t.lines[1].text + '  ·  ' + t.lines[2].text.split('·')[0].trim(), x: 0.05, y: 0.24, size: 0.06, weight: 600, color: '#2b2b2f' },
+    ],
+  })
+  const specMat = M.map(`psu-spec:${theme}${sku}`, spec, { roughness: 0.75 })
   const grillMetal = M.metal('#202125', 0.35)
 
   return (
@@ -146,13 +215,56 @@ export default function PSU({ theme = 'sp12', name, rating }) {
           </mesh>
         </group>
       )}
-      <Box size={[30, 1, 22]} r={0.4} mat={M.black()} position={[-30, -D / 2 - 0.3, 0]} />
-      <Box size={[12, 1.2, 8]} r={0.4} mat={M.plastic(t.accent, 0.5)} position={[18, -D / 2 - 0.4, 0]} />
-      {Array.from({ length: 5 }, (_, i) => (
-        <Box key={i} size={[90, 1, 2.2]} r={0} mat={M.black()} position={[20, -D / 2 - 0.2, -30 + i * 5]} />
-      ))}
+      {/* fața cu priza: grilaj de aerisire în fagure, priza IEC cu trei pini și întrerupătorul */}
+      <mesh material={ventMat} position-y={-D / 2 - 0.05} rotation-x={Math.PI / 2}>
+        <planeGeometry args={[W - 10, T - 8]} />
+      </mesh>
+      <Boxes mat={M.plastic('#0c0c0d', 0.55)} items={IEC} position-y={-D / 2} />
+      <Boxes mat={M.steel()} items={IEC_PINS} position-y={-D / 2} />
+      <Box size={[16, 3, 11]} r={0.8} mat={M.plastic('#0c0c0d', 0.5)} position={[30, -D / 2 - 1.2, 22]} />
+      <Box size={[12, 3, 8]} r={0.8} mat={M.plastic('#1d1e22', 0.4)} position={[30, -D / 2 - 2.6, 22]} rotation-x={0.18} />
+      <mesh material={switchMat} position={[30, -D / 2 - 4.15, 22]} rotation-x={Math.PI / 2 + 0.18}>
+        <planeGeometry args={[11, 7]} />
+      </mesh>
+      {/* fața modulară: carcasele mufelor, în relief peste pinii desenați */}
+      <Boxes mat={M.plastic('#0a0a0b', 0.5)} items={SOCKETS} position-y={D / 2} />
+      {/* șuruburile carcasei, pe fața cu ventilatorul */}
+      <Cyls mat={M.metal('#3a3b40', 0.3)} items={SCREWS(W, D)} position-z={T / 2 + 2.3} />
+      {/* eticheta cu specificații, dedesubt */}
+      <mesh material={specMat} position-z={-T / 2 - 0.05} rotation-y={Math.PI}>
+        <planeGeometry args={[110, 74]} />
+      </mesh>
     </group>
   )
+}
+
+// priza IEC C14 (rama, fundul adâncit) și pinii ei, pe fața -y (x, y, z, w, h, d)
+const IEC = [
+  [-30, -2.2, 6, 30, 4.4, 3], [-30, -2.2, -14, 30, 4.4, 3], [-43.5, -2.2, -4, 3, 4.4, 23], [-16.5, -2.2, -4, 3, 4.4, 23],
+  [-30, -0.6, -4, 24, 1.2, 17],
+]
+const IEC_PINS = [[-36, -2.6, -4, 1.6, 4, 4.4], [-24, -2.6, -4, 1.6, 4, 4.4], [-30, -2.6, -11, 1.6, 4, 4.4]]
+// carcasele mufelor modulare: câte un cadru (4 bare) peste fiecare celulă desenată
+const SOCKETS = (() => {
+  const out = []
+  const pw = 140
+  const ph = 78
+  for (let i = 0; i < 4; i++)
+    for (const cy of [0.31, 0.63]) {
+      const x = (0.08 + i * 0.2 + 0.085 - 0.5) * pw
+      const z = -(0.5 - cy) * ph
+      const w = 0.17 * pw + 2
+      const h = 0.22 * ph + 2
+      out.push([x, 1.5, z + h / 2, w, 3, 1.4], [x, 1.5, z - h / 2, w, 3, 1.4], [x - w / 2, 1.5, z, 1.4, 3, h], [x + w / 2, 1.5, z, 1.4, 3, h])
+    }
+  return out
+})()
+const screwMemo = new Map()
+const SCREWS = (W, D) => {
+  const k = `${W}x${D}`
+  if (!screwMemo.has(k))
+    screwMemo.set(k, [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => [a * (W / 2 - 7), b * (D / 2 - 7), 0, 2.6, 1.2]))
+  return screwMemo.get(k)
 }
 
 export const PSU_SIZE = { sp12: [150, 160, 86], rm1000x: [150, 160, 86], focus: [150, 140, 86] }
