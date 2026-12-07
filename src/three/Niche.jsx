@@ -7,7 +7,7 @@ import * as THREE from 'three'
 import { PartModel, fitScale, knownBounds, measure } from './parts'
 import { drag, reducedMotion } from './layout'
 
-const FRONT = new THREE.Color('#0a0a0a') // muchia dinspre cameră a pereților interiori
+const FRONT = new THREE.Color('#000000') // muchia dinspre cameră a pereților interiori
 const BACK = new THREE.Color('#3a3a3c') // spre fundul luminat
 
 // perete plan cu câte un gol dreptunghiular pentru fiecare nișă
@@ -82,9 +82,9 @@ function useBackTexture(w, h, label) {
     const draw = () => {
       if (label) {
         // buza: neagră mată, cu un fir alb sus; textul aliniat la stânga, ca o etichetă de galerie
-        g.fillStyle = '#0d0d0e'
+        g.fillStyle = '#050505'
         g.fillRect(0, 0, c.width, c.height)
-        g.fillStyle = 'rgba(255,255,255,0.16)'
+        g.fillStyle = 'rgba(255,255,255,0.07)'
         g.fillRect(0, 0, c.width, Math.max(2, Math.round(0.004 * ppu)))
         const SANS = 'Geist, Inter, system-ui, sans-serif'
         const px = (k) => Math.round(k * ppu)
@@ -105,28 +105,28 @@ function useBackTexture(w, h, label) {
           // rândul 1: MARCA (alb) și tipul piesei (gri), rândul 2: modelul, rândul 3: preț și stoc
           g.textAlign = 'left'
           g.letterSpacing = `${px(0.006)}px`
-          g.font = `700 ${px(0.1)}px ${SANS}`
-          g.fillStyle = '#ffffff'
+          g.font = `600 ${px(0.09)}px ${SANS}`
+          g.fillStyle = '#a8a8ad'
           g.fillText(label.brand, left, c.height * 0.28)
           const bw = g.measureText(label.brand).width
           g.font = `500 ${px(0.085)}px ${SANS}`
-          g.fillStyle = '#8a8a8f'
+          g.fillStyle = '#5f5f64'
           g.fillText(label.kind, left + bw + px(0.06), c.height * 0.28)
           g.letterSpacing = '0px'
-          fit(label.title, 600, 0.16, room)
-          g.fillStyle = '#f2f2f3'
+          fit(label.title, 500, 0.15, room)
+          g.fillStyle = '#cfcfd3'
           g.fillText(label.title, left, c.height * 0.6)
-          g.font = `600 ${px(0.095)}px ${SANS}`
-          g.fillStyle = '#d4d4d8'
+          g.font = `500 ${px(0.088)}px ${SANS}`
+          g.fillStyle = '#9a9a9f'
           g.fillText(label.price, left, c.height * 0.87)
           g.textAlign = 'right'
-          g.fillStyle = '#86868b'
-          g.font = `500 ${px(0.085)}px ${SANS}`
+          g.fillStyle = '#66666b'
+          g.font = `400 ${px(0.08)}px ${SANS}`
           g.fillText(label.stock, right, c.height * 0.87)
         } else {
           g.textAlign = 'center'
           fit(label.title, 600, 0.16, room)
-          g.fillStyle = '#f2f2f2'
+          g.fillStyle = '#cfcfd3'
           g.fillText(label.title, c.width / 2, c.height * 0.5)
           g.fillStyle = '#8e8e93'
           g.font = `500 ${px(0.095)}px ${SANS}`
@@ -165,9 +165,9 @@ export function useNicheMaterials(w, h, label, labelH = 0.44) {
       rim: new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }),
       setLevel(k, glow = 1) {
         this.back.color.setScalar(k)
-        this.lip.color.setScalar(0.35 + k * 0.65)
+        this.lip.color.setScalar(0.35 + k * 0.6)
         this.tunnel.color.setScalar(k)
-        this.led.color.set('#f4f6fa').multiplyScalar(k * glow * 2)
+        this.led.color.set('#f4f6fa').multiplyScalar(k * glow * 1.15)
         this.rim.color.set('#ffffff').multiplyScalar(k * glow * 0.9)
       },
     }),

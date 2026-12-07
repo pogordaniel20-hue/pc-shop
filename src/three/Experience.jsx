@@ -273,7 +273,7 @@ function Scene() {
 
   return (
     <>
-      <color attach="background" args={['#0a0a0a']} />
+      <color attach="background" args={['#000000']} />
       <Studio />
       <ambientLight intensity={0.25} />
       {/* spotul cald de sus și o lumină rece de contur, ca într-o vitrină */}

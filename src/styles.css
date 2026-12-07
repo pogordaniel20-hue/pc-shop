@@ -18,7 +18,7 @@
   --hairline: rgba(255, 255, 255, 0.09);
   --tile: #131315;
   --tile-2: #1c1c1e;
-  --glass: rgba(18, 18, 20, 0.72);
+  --glass: rgba(10, 10, 11, 0.78);
   --glass-line: rgba(255, 255, 255, 0.1);
   --on-dark: #f2f2f3;
   --on-dark-2: #98989d;
@@ -47,7 +47,7 @@ body,
 }
 body {
   margin: 0;
-  background: #0a0a0b;
+  background: #000;
   color: var(--on-dark);
   font-family: var(--text);
   font-size: 16px;
@@ -124,7 +124,7 @@ kbd {
 .stage-fallback {
   position: absolute !important;
   inset: 0;
-  background: #0a0a0b;
+  background: #000;
 }
 .stage {
   touch-action: none;
@@ -1874,4 +1874,67 @@ kbd {
   border-color: #f5f5f7;
   box-shadow: none;
   background: linear-gradient(135deg, transparent 50%, #f5f5f7 50%);
+}
+
+/* ---------- negru complet; textul din bare e gri, albul rămâne doar pe ce e ales ---------- */
+.hdr {
+  background: rgba(0, 0, 0, 0.82);
+}
+.hdr-nav a,
+.cart-btn,
+.fav-btn {
+  color: var(--ink-48);
+}
+.hdr-nav a:hover,
+.cart-btn:hover,
+.fav-btn:hover {
+  color: var(--ink-80);
+}
+.hdr-nav a.is-on {
+  color: var(--ink-80);
+}
+.logo {
+  color: var(--ink-80);
+}
+.search-field {
+  background: rgba(255, 255, 255, 0.04);
+}
+.brand-rail {
+  background: rgba(8, 8, 9, 0.82);
+}
+.rail-item {
+  color: var(--ink-48);
+}
+.rail-item:hover {
+  color: var(--ink-80);
+}
+.rail-item.is-dim {
+  color: #4e4e53;
+}
+.rail-mark {
+  background: rgba(255, 255, 255, 0.04);
+  color: #6e6e73;
+}
+.rail-count {
+  color: #5c5c61;
+}
+.rail-item.is-on {
+  color: var(--ink-80);
+}
+.rail-item.is-on .rail-mark {
+  background: #c7c7cc;
+}
+.rail-item.is-on .rail-count {
+  color: var(--ink-80);
+}
+.chip {
+  background: rgba(8, 8, 9, 0.7);
+  color: var(--ink-48);
+}
+.select,
+.stats {
+  background: rgba(8, 8, 9, 0.7);
+}
+.select select {
+  color: var(--ink-80);
 }

@@ -41,7 +41,8 @@ const tileGeo = (() => {
   s.holes.push(p)
   return new THREE.ShapeGeometry(s)
 })()
-const wallMat = new THREE.MeshStandardMaterial({ color: '#111112', roughness: 0.9, metalness: 0 })
+// peretele e negru complet: nu primește lumină, ca nișele să pară tăiate în întuneric
+const wallMat = new THREE.MeshBasicMaterial({ color: '#000000' })
 
 function ProductNiche({ p, slot, selected, interactive }) {
   const navigate = useNavigate()
