@@ -1,4 +1,5 @@
 // Bara de sus: logo, navigare, căutarea (cu rezultate pe loc) și coșul.
+import { Wordmark } from './Wordmark'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -149,9 +150,8 @@ export function Header({ route }) {
   return (
     <header className="hdr">
       <div className="hdr-left">
-        <NavLink to="/" className="logo" aria-label="PC Shop, pagina principală">
-          <span className="logo-mark" aria-hidden="true" />
-          <span className="logo-word">PC Shop</span>
+        <NavLink to="/" className="logo" aria-label="siliciu, pagina principală">
+          <Wordmark size="nav" />
         </NavLink>
         <nav className="hdr-nav" aria-label="Principal">
           <NavLink to="/" className={() => (wallActive ? 'is-on' : '')} end>

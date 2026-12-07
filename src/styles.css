@@ -2138,3 +2138,103 @@ kbd {
 .chip {
   flex: none;
 }
+
+/* ---------- numele magazinului: „siliciu”, cu punctele literelor i ca cipuri portocalii ---------- */
+.wordmark {
+  display: inline-block;
+  margin: 0;
+  font-family: var(--text);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+}
+.wm-letters {
+  display: inline-block;
+  padding: 0 0.04em;
+  color: transparent;
+  /* reflex care trece peste litere + metal: alb sus, gri jos */
+  background:
+    linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%),
+    linear-gradient(180deg, #ffffff 0%, #e4e4e8 42%, #7b7b80 100%);
+  background-size: 260% 100%, 100% 100%;
+  background-position: 130% 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.wm-i {
+  position: relative;
+  display: inline-block;
+}
+.wm-dot {
+  position: absolute;
+  left: 50%;
+  top: 0.06em;
+  width: 0.15em;
+  height: 0.15em;
+  border-radius: 0.025em;
+  background: var(--orange);
+  transform: translateX(-50%);
+  box-shadow: 0 0 0.18em rgba(255, 138, 61, 0.55);
+}
+.wm-dot-1 {
+  background: #f5f5f7;
+  box-shadow: 0 0 0.12em rgba(255, 255, 255, 0.35);
+}
+.wordmark-hero {
+  font-size: clamp(64px, 8vw, 116px);
+  padding-bottom: 0.06em;
+}
+.wordmark-hero .wm-letters {
+  animation: wm-shine 7s cubic-bezier(0.4, 0, 0.2, 1) 0.8s infinite;
+}
+.wordmark-hero .wm-dot-2 {
+  animation: wm-blink 2.8s steps(1) infinite;
+}
+.wordmark-nav {
+  font-size: 23px;
+  letter-spacing: -0.055em;
+}
+.wordmark-nav .wm-letters {
+  background: linear-gradient(180deg, #ffffff, #b9b9be);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+@keyframes wm-shine {
+  0% {
+    background-position: 130% 0, 0 0;
+  }
+  35%,
+  100% {
+    background-position: -30% 0, 0 0;
+  }
+}
+@keyframes wm-blink {
+  0%,
+  86% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.25;
+  }
+  92% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-hero .wm-letters,
+  .wordmark-hero .wm-dot-2 {
+    animation: none;
+  }
+}
+.wall-head .wordmark-hero {
+  display: block;
+  font-size: clamp(64px, 7.4vw, 112px);
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 1;
+  margin: 2px auto 14px;
+}

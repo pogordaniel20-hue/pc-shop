@@ -6,6 +6,7 @@ import { Cpu, LayoutGrid, Laptop, Plus, RotateCcw, Smartphone } from 'lucide-rea
 import { BRANDS, CATEGORIES, PLATFORMS, forPlatform, products } from '../data/products'
 import { PAGE, useMatches, useShop, useVisible } from '../store/useShop'
 import { EASE, fadeIn } from './ui'
+import { Wordmark } from './Wordmark'
 import { view } from '../three/layout'
 
 const SORTS = [
@@ -188,11 +189,15 @@ export function WallOverlay() {
     <motion.section className="wall-ui" {...fadeIn}>
       <div className="wall-head">
         <p className="eyebrow">
-          <span>Showroom</span>
+          <span>Showroom 3D</span>
           <span className="eyebrow-line" aria-hidden="true" />
-          <span>Modele 3D la scară reală</span>
+          <span>PC · laptop · telefon</span>
         </p>
-        <h1>{onlyFav ? 'Favoritele tale' : query ? `„${query}”` : brand !== 'all' ? `Toate piesele ${brand}` : 'Tehnică, văzută de aproape'}</h1>
+        {onlyFav || query || brand !== 'all' ? (
+          <h1>{onlyFav ? 'Favoritele tale' : query ? `„${query}”` : `Toate produsele ${brand}`}</h1>
+        ) : (
+          <Wordmark as="h1" />
+        )}
         <dl className="stats">
           <div>
             <dt>piese</dt>
