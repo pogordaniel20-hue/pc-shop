@@ -12,8 +12,82 @@ const SORTS = [
   { id: 'featured', label: 'Recomandate' },
   { id: 'price-asc', label: 'Preț crescător' },
   { id: 'price-desc', label: 'Preț descrescător' },
+  { id: 'year-desc', label: 'Cele mai noi' },
+  { id: 'year-asc', label: 'Cele mai vechi' },
+  { id: 'name', label: 'Model (A–Z)' },
+  { id: 'brand', label: 'Firmă (A–Z)' },
   { id: 'stock', label: 'Cele mai multe în stoc' },
 ]
+
+// intervalele rapide de preț, în lei
+const PRICES = [
+  { id: 'p1', label: 'Sub 2.000', min: null, max: 2000 },
+  { id: 'p2', label: '2.000 – 8.000', min: 2000, max: 8000 },
+  { id: 'p3', label: '8.000 – 20.000', min: 8000, max: 20000 },
+  { id: 'p4', label: 'Peste 20.000', min: 20000, max: null },
+]
+const toNum = (v) => {
+  const n = parseInt(String(v).replace(/\D/g, ''), 10)
+  return Number.isFinite(n) ? n : null
+}
+
+// ordonarea și intervalul de preț, deasupra listei de mărci
+function RailControls() {
+  const sort = useShop((s) => s.sort)
+  const priceMin = useShop((s) => s.priceMin)
+  const priceMax = useShop((s) => s.priceMax)
+  const { setSort, setPrice } = useShop.getState()
+  const go = (fn) => {
+    fn()
+    view.target = 0
+  }
+  return (
+    <>
+      <p className="rail-title">Ordonează</p>
+      <ul className="rail-sorts">
+        {SORTS.map((o) => (
+          <li key={o.id}>
+            <button type="button" className={`rail-opt${sort === o.id ? ' is-on' : ''}`} aria-pressed={sort === o.id} onClick={() => go(() => setSort(o.id))}>
+              <span className="rail-dot" aria-hidden="true" />
+              {o.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <p className="rail-title">Preț, lei</p>
+      <div className="rail-price">
+        <input
+          type="text"
+          inputMode="numeric"
+          placeholder="Minim"
+          aria-label="Preț minim"
+          value={priceMin ?? ''}
+          onChange={(e) => go(() => setPrice(toNum(e.target.value), priceMax))}
+        />
+        <span aria-hidden="true">–</span>
+        <input
+          type="text"
+          inputMode="numeric"
+          placeholder="Maxim"
+          aria-label="Preț maxim"
+          value={priceMax ?? ''}
+          onChange={(e) => go(() => setPrice(priceMin, toNum(e.target.value)))}
+        />
+      </div>
+      <div className="rail-ranges">
+        {PRICES.map((r) => {
+          const on = priceMin === r.min && priceMax === r.max
+          return (
+            <button key={r.id} type="button" className={`rail-range${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => go(() => (on ? setPrice(null, null) : setPrice(r.min, r.max)))}>
+              {r.label}
+            </button>
+          )
+        })}
+      </div>
+    </>
+  )
+}
 
 // bara cu mărci din stânga: un click arată doar piesele firmei respective
 function BrandRail() {
@@ -29,9 +103,10 @@ function BrandRail() {
     view.target = 0
   }
   return (
-    <nav className="brand-rail" aria-label="Mărci">
+    <nav className="brand-rail" aria-label="Ordonare, preț și mărci">
+      <RailControls />
       <p className="rail-title">Mărci</p>
-      <ul>
+      <ul className="rail-brands">
         <li>
           <button type="button" className={`rail-item${brand === 'all' ? ' is-on' : ''}`} aria-pressed={brand === 'all'} onClick={() => pick('all')}>
             <span className="rail-mark" aria-hidden="true">∗</span>
@@ -72,7 +147,8 @@ export function WallOverlay() {
   const brands = new Set(all.map((p) => p.brand)).size
   const units = all.reduce((n, p) => n + p.stock, 0)
   const left = all.length - list.length
-  const filtered = filter !== 'all' || brand !== 'all' || query || onlyFav || sort !== 'featured'
+  const priced = useShop((s) => s.priceMin != null || s.priceMax != null)
+  const filtered = filter !== 'all' || brand !== 'all' || query || onlyFav || priced || sort !== 'featured'
   // mărcile care au produse în categoria aleasă
   const brandChoices = BRANDS.filter((b) => products.some((p) => p.brand === b && (filter === 'all' || p.cat === filter)))
 

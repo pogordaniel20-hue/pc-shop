@@ -548,6 +548,78 @@ const catalog = [
 const CODE = { gpu: 'GPU', cpu: 'CPU', board: 'MB', ram: 'RAM', storage: 'SSD', cooling: 'COOL', power: 'PSU', case: 'CASE' }
 const seen = {}
 
+// anul lansării pe piață, pentru ordonarea „Cele mai noi”
+const YEARS = {
+  'noctua-nh-u14s': 2013,
+  'seasonic-focus-gx850': 2019,
+  'seasonic-focus-gx1000': 2019,
+  'seasonic-focus-gx750': 2019,
+  'samsung-980-pro': 2020,
+  'samsung-980-pro-2tb': 2020,
+  'samsung-980-pro-500': 2020,
+  'rog-strix-z690-a': 2021,
+  'deepcool-ak620': 2021,
+  'corsair-rm1000x': 2021,
+  'corsair-rm850x': 2021,
+  'corsair-rm750x': 2021,
+  'rx-7900xtx-nitro': 2022,
+  'mag-b650-tomahawk': 2022,
+  'x670e-aorus-master': 2022,
+  'vengeance-rgb': 2022,
+  'trident-z5-rgb': 2022,
+  'fury-beast-ddr5': 2022,
+  'wd-black-sn850x': 2022,
+  'arctic-lf3-360': 2022,
+  'straight-power-12': 2022,
+  'fractal-north': 2022,
+  'nzxt-h9-flow': 2022,
+  'rtx-4090-strix': 2022,
+  'rx-7900xt-nitro': 2022,
+  'ryzen-5-7600x': 2022,
+  'rog-strix-z790-a': 2022,
+  'mag-x670e-tomahawk': 2022,
+  'mag-z790-tomahawk': 2022,
+  'z790-aorus-master': 2022,
+  'vengeance-rgb-64': 2022,
+  'trident-z5-rgb-96': 2022,
+  'fury-beast-5600': 2022,
+  'fury-beast-64': 2022,
+  'wd-black-sn850x-2tb': 2022,
+  'wd-black-sn850x-4tb': 2022,
+  'straight-power-12-1000': 2022,
+  'straight-power-12-850': 2022,
+  'rtx-4070-aero': 2023,
+  'ryzen-7-7800x3d': 2023,
+  'core-i9-14900kf': 2023,
+  'core-i5-14600k': 2023,
+  'threadripper-7970x': 2023,
+  'crucial-t700': 2023,
+  'lian-li-o11': 2023,
+  'rtx-4060ti-gamingx': 2023,
+  'rx-7800xt-nitro': 2023,
+  'rtx-4060ti-aero': 2023,
+  'ryzen-9-7950x3d': 2023,
+  'core-i9-14900k': 2023,
+  'core-i7-14700k': 2023,
+  'threadripper-7980x': 2023,
+  'trident-z5-rgb-7200': 2023,
+  'crucial-t700-2tb': 2023,
+  'crucial-t700-4tb': 2023,
+  'rtx-4080s-strix': 2024,
+  'rtx-4070tis-gamingx': 2024,
+  'ryzen-9-9950x': 2024,
+  'rtx-4070tis-strix': 2024,
+  'rtx-4080s-gamingx': 2024,
+  'rtx-4070tis-aero': 2024,
+  'ryzen-7-9700x': 2024,
+  'ryzen-5-9600x': 2024,
+  'core-i5-14400f': 2024,
+  'x870e-aorus-master': 2024,
+  'rtx-5090-gamerock': 2025,
+  'rtx-5080-gamerock': 2025,
+  'rtx-5070ti-gamerock': 2025,
+}
+
 export const products = catalog.map((p, i) => {
   seen[p.cat] = (seen[p.cat] ?? 0) + 1
   return {
@@ -557,6 +629,7 @@ export const products = catalog.map((p, i) => {
     rank: (seen[p.cat] - 1) * 100 + CATEGORIES.findIndex((c) => c.id === p.cat),
     code: `${CODE[p.cat]} ${String(seen[p.cat]).padStart(2, '0')}`,
     fits: p.fits ?? [],
+    year: YEARS[p.id] ?? 2024,
     photo: photos[p.id] ? `/img/products/${p.id}.webp` : null,
     aspect: photos[p.id] ?? 1,
     credit: credits.find((c) => c.id === p.id),
@@ -581,14 +654,25 @@ export function matches(p, query) {
 }
 
 // lista vizibilă pe perete: categorie, marcă, căutare, favorite și ordonare
-export function visibleProducts({ filter = 'all', brand = 'all', query = '', sort = 'featured', onlyFav = false, favorites = [] }) {
+export function visibleProducts({ filter = 'all', brand = 'all', query = '', sort = 'featured', onlyFav = false, favorites = [], priceMin = null, priceMax = null }) {
   const list = products.filter(
-    (p) => (filter === 'all' || p.cat === filter) && (brand === 'all' || p.brand === brand) && (!onlyFav || favorites.includes(p.id)) && matches(p, query),
+    (p) =>
+      (filter === 'all' || p.cat === filter) &&
+      (brand === 'all' || p.brand === brand) &&
+      (!onlyFav || favorites.includes(p.id)) &&
+      (priceMin == null || p.price >= priceMin) &&
+      (priceMax == null || p.price <= priceMax) &&
+      matches(p, query),
   )
+  const byName = (a, b) => a.name.localeCompare(b.name, 'ro')
   if (sort === 'featured') list.sort((a, b) => a.rank - b.rank)
   else if (sort === 'price-asc') list.sort((a, b) => a.price - b.price)
   else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price)
   else if (sort === 'stock') list.sort((a, b) => b.stock - a.stock)
+  else if (sort === 'year-desc') list.sort((a, b) => b.year - a.year || b.price - a.price)
+  else if (sort === 'year-asc') list.sort((a, b) => a.year - b.year || a.price - b.price)
+  else if (sort === 'name') list.sort(byName)
+  else if (sort === 'brand') list.sort((a, b) => a.brand.localeCompare(b.brand) || byName(a, b))
   return list
 }
 
