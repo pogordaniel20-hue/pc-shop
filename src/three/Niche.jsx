@@ -8,6 +8,7 @@ import { PartModel, fitScale, knownBounds, measure } from './parts'
 import { drag, reducedMotion } from './layout'
 
 const FRONT = new THREE.Color('#000000') // muchia dinspre cameră a pereților interiori
+const ORANGE = new THREE.Color('#ff8a3d') // singurul accent cald din scenă
 const BACK = new THREE.Color('#3a3a3c') // spre fundul luminat
 
 // perete plan cu câte un gol dreptunghiular pentru fiecare nișă
@@ -120,7 +121,8 @@ function useBackTexture(w, h, label) {
           g.fillStyle = '#9a9a9f'
           g.fillText(label.price, left, c.height * 0.87)
           g.textAlign = 'right'
-          g.fillStyle = '#66666b'
+          // stocul mic e singurul text portocaliu de pe raft
+          g.fillStyle = label.low ? '#ff8a3d' : '#66666b'
           g.font = `400 ${px(0.08)}px ${SANS}`
           g.fillText(label.stock, right, c.height * 0.87)
         } else {
@@ -146,7 +148,7 @@ function useBackTexture(w, h, label) {
     }
     draw()
     document.fonts?.ready.then(draw)
-  }, [tex, label?.title, label?.sub, label?.price, label?.stock]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tex, label?.title, label?.sub, label?.price, label?.stock, label?.low]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return tex
 }
@@ -168,7 +170,9 @@ export function useNicheMaterials(w, h, label, labelH = 0.44) {
         this.lip.color.setScalar(0.35 + k * 0.6)
         this.tunnel.color.setScalar(k)
         this.led.color.set('#f4f6fa').multiplyScalar(k * glow * 1.15)
-        this.rim.color.set('#ffffff').multiplyScalar(k * glow * 0.9)
+        // inelul platanului: alb în repaus, portocaliu când piesa e sub mouse sau aleasă
+        const hot = Math.min(1, Math.max(0, (glow - 0.7) / 0.7))
+        this.rim.color.set('#ffffff').lerp(ORANGE, hot).multiplyScalar(k * glow * 0.9)
       },
     }),
     [map, lipMap, labelH],

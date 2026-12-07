@@ -3,13 +3,15 @@
   - Produsele 3D sunt vedeta: nișe de grafit, lumină albă de sus, interfața în sticlă fumurie neutră.
   - Negru, griuri și puțin alb: albul e rezervat pentru ce se apasă și pentru ce e ales.
   - Geist pentru tot textul; cifrele sunt tabulare, etichetele mici nu coboară sub 12 px.
-  - Fără culori calde și fără accente colorate; doar stocul folosește verde, ca semnal.
+  - O picătură de portocaliu (#ff8a3d), doar pentru semnale: focus, selecție, coș, stoc mic. Niciodată ca fundal mare.
 */
 :root {
   --blue: #ececee;
   --blue-focus: #ffffff;
   --blue-dark: #ffffff;
   --accent-ink: #0a0a0b;
+  /* o picătură de portocaliu: semnale, nu suprafețe */
+  --orange: #ff8a3d;
   --ink: #f2f2f3;
   --ink-80: #c7c7cc;
   --ink-48: #8a8a8f;
@@ -1937,4 +1939,62 @@ kbd {
 }
 .select select {
   color: var(--ink-80);
+}
+
+/* ---------- portocaliul: puțin și doar unde semnalează ceva ---------- */
+:focus-visible {
+  outline-color: var(--orange);
+}
+.logo-mark {
+  border-color: var(--orange);
+  background: linear-gradient(135deg, transparent 50%, var(--orange) 50%);
+}
+.cart-count {
+  background: var(--orange);
+  color: #0a0a0b;
+}
+.fav-btn.is-on,
+.fav.is-on {
+  color: var(--orange);
+}
+.search-field:focus-within {
+  color: var(--orange);
+  box-shadow: inset 0 0 0 1px rgba(255, 138, 61, 0.55), 0 0 0 4px rgba(255, 138, 61, 0.1);
+}
+.search-hit.is-sel .search-brand {
+  color: var(--orange);
+}
+.eyebrow-line {
+  background: var(--orange);
+}
+.rail-bg {
+  box-shadow: inset 2px 0 0 var(--orange);
+}
+.rail-item.is-on .rail-count {
+  color: var(--orange);
+}
+.wall-scrollbar span {
+  background: var(--orange);
+  box-shadow: 0 0 10px rgba(255, 138, 61, 0.45);
+}
+.more-count {
+  color: #b4530f;
+  background: rgba(255, 138, 61, 0.14);
+}
+.stock.is-low,
+.stock.is-low .dot {
+  color: var(--orange);
+}
+.stock.is-low .dot {
+  background: var(--orange);
+  box-shadow: 0 0 8px rgba(255, 138, 61, 0.6);
+}
+.pd-hero-kind {
+  color: var(--orange);
+}
+.cta:hover .cta-price {
+  color: #b4530f;
+}
+.pd-panel::before {
+  border-color: var(--orange);
 }

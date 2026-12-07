@@ -51,7 +51,7 @@ function ProductNiche({ p, slot, selected, interactive }) {
   const focused = useShop((s) => s.focusId === p.id)
   const setHovered = useShop((s) => s.setHovered)
   const label = useMemo(
-    () => ({ brand: p.brand.toUpperCase(), kind: catLabel(p.cat), title: p.name, price: lei(p.price), stock: p.stock > 3 ? `${p.stock} în stoc` : p.stock > 0 ? `ultimele ${p.stock}` : 'la comandă' }),
+    () => ({ brand: p.brand.toUpperCase(), kind: catLabel(p.cat), title: p.name, price: lei(p.price), stock: p.stock > 3 ? `${p.stock} în stoc` : p.stock > 0 ? `ultimele ${p.stock}` : 'la comandă', low: p.stock <= 3 }),
     [p],
   )
   const mats = useNicheMaterials(NICHE_W, NICHE_H, label, LABEL_H)
