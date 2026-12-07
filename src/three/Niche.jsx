@@ -1,0 +1,272 @@
+// Piesele vitrinei: peretele cu goluri, nișa întunecată cu lumină caldă de sus,
+// platanul pe care stă produsul și rotirea lui (singură pe raft, cu mouse-ul în detaliu).
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { easing } from 'maath'
+import * as THREE from 'three'
+import { PartModel, fitScale, knownBounds, measure } from './parts'
+import { drag, reducedMotion } from './layout'
+
+const FRONT = new THREE.Color('#0b0a09') // muchia dinspre cameră a pereților interiori
+const BACK = new THREE.Color('#3b342d') // spre fundul luminat
+
+// perete plan cu câte un gol dreptunghiular pentru fiecare nișă
+export function holeWallGeometry(rects, pad = 40) {
+  const s = new THREE.Shape()
+  s.moveTo(-pad, -pad)
+  s.lineTo(pad, -pad)
+  s.lineTo(pad, pad)
+  s.lineTo(-pad, pad)
+  s.lineTo(-pad, -pad)
+  for (const { x, y, w, h } of rects) {
+    const p = new THREE.Path()
+    p.moveTo(x - w / 2, y - h / 2)
+    p.lineTo(x - w / 2, y + h / 2)
+    p.lineTo(x + w / 2, y + h / 2)
+    p.lineTo(x + w / 2, y - h / 2)
+    p.lineTo(x - w / 2, y - h / 2)
+    s.holes.push(p)
+  }
+  return new THREE.ShapeGeometry(s)
+}
+
+// cei patru pereți interiori ai nișei; podeaua primește mai multă lumină decât tavanul
+function tunnelGeometry(w, h, d) {
+  const x = w / 2
+  const y = h / 2
+  const faces = [
+    [[-x, y], [x, y], 0.45], // sus
+    [[x, -y], [-x, -y], 1.15], // jos
+    [[-x, -y], [-x, y], 0.8], // stânga
+    [[x, y], [x, -y], 0.8], // dreapta
+  ]
+  const pos = []
+  const col = []
+  const c = new THREE.Color()
+  for (const [[ax, ay], [bx, by], k] of faces) {
+    const quad = [[ax, ay, 0], [bx, by, 0], [bx, by, -d], [ax, ay, -d]]
+    for (const i of [0, 1, 2, 0, 2, 3]) {
+      pos.push(...quad[i])
+      c.copy(quad[i][2] === 0 ? FRONT : BACK).multiplyScalar(k)
+      col.push(c.r, c.g, c.b)
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+  return g
+}
+
+// fundul nișei: grafit cald, cu conul de lumină al spotului;
+// cu label, aceeași funcție desenează buza din față a raftului, cu numele și prețul
+const shared = new Map()
+function useBackTexture(w, h, label) {
+  const tex = useMemo(() => {
+    // fundul e la fel în toate nișele: o singură textură
+    if (!label && shared.has(`${w}x${h}`)) return shared.get(`${w}x${h}`)
+    const ppu = label ? 520 : 300
+    const c = document.createElement('canvas')
+    c.width = Math.round(w * ppu)
+    c.height = Math.round(h * ppu)
+    const t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    t.anisotropy = 4
+    t.userData = { c, ppu }
+    if (!label) shared.set(`${w}x${h}`, t)
+    return t
+  }, [w, h]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const { c, ppu } = tex.userData
+    const g = c.getContext('2d')
+    const draw = () => {
+      if (label) {
+        // buza: neagră mată, cu o linie caldă sus, unde cade lumina
+        g.fillStyle = '#100f0e'
+        g.fillRect(0, 0, c.width, c.height)
+        const edge = g.createLinearGradient(0, 0, 0, c.height * 0.25)
+        edge.addColorStop(0, 'rgba(255,214,170,0.22)')
+        edge.addColorStop(1, 'rgba(255,214,170,0)')
+        g.fillStyle = edge
+        g.fillRect(0, 0, c.width, c.height * 0.25)
+        const cx = c.width / 2
+        g.textAlign = 'center'
+        g.textBaseline = 'alphabetic'
+        if (label.brand) {
+          // rândul 1: marca, mare și în culoarea accentului, apoi tipul piesei
+          const bf = `700 ${Math.round(0.085 * ppu)}px "Geist Mono", ui-monospace, monospace`
+          const kf = `500 ${Math.round(0.062 * ppu)}px "Geist Mono", ui-monospace, monospace`
+          g.letterSpacing = `${Math.round(0.012 * ppu)}px`
+          g.font = bf
+          const bw = g.measureText(label.brand).width
+          g.font = kf
+          const kw = g.measureText('  ·  ' + label.kind).width
+          let x = cx - (bw + kw) / 2
+          g.textAlign = 'left'
+          g.font = bf
+          g.fillStyle = '#ffb977'
+          g.fillText(label.brand, x, c.height * 0.3)
+          x += bw
+          g.font = kf
+          g.fillStyle = '#8f867b'
+          g.fillText('  ·  ' + label.kind, x, c.height * 0.3)
+          g.letterSpacing = '0px'
+          g.textAlign = 'center'
+        }
+        g.fillStyle = '#f4efe8'
+        g.font = `600 ${Math.round((label.brand ? 0.098 : 0.105) * ppu)}px Geist, Inter, system-ui, sans-serif`
+        g.fillText(label.title, cx, c.height * (label.brand ? 0.6 : 0.5), c.width * 0.92)
+        g.fillStyle = '#a2988c'
+        g.font = `400 ${Math.round(0.07 * ppu)}px Geist, Inter, system-ui, sans-serif`
+        g.fillText(label.sub, cx, c.height * (label.brand ? 0.86 : 0.8), c.width * 0.9)
+      } else {
+        g.fillStyle = '#0f0e0d'
+        g.fillRect(0, 0, c.width, c.height)
+        const grd = g.createRadialGradient(c.width / 2, c.height * 0.05, 10, c.width / 2, c.height * 0.3, c.width * 0.62)
+        grd.addColorStop(0, '#54483e')
+        grd.addColorStop(0.45, '#28221d')
+        grd.addColorStop(1, 'rgba(15,14,13,0)')
+        g.fillStyle = grd
+        g.fillRect(0, 0, c.width, c.height)
+      }
+      tex.needsUpdate = true
+    }
+    draw()
+    document.fonts?.ready.then(draw)
+  }, [tex, label?.title, label?.sub]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return tex
+}
+
+// materialele nișei; luminozitatea (0–1) se setează din useFrame-ul părintelui
+export function useNicheMaterials(w, h, label, labelH = 0.44) {
+  const map = useBackTexture(w, h)
+  const lipMap = useBackTexture(w, labelH, label)
+  return useMemo(
+    () => ({
+      back: new THREE.MeshBasicMaterial({ map, toneMapped: false }),
+      lip: new THREE.MeshBasicMaterial({ map: lipMap, toneMapped: false }),
+      labelH,
+      tunnel: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
+      led: new THREE.MeshBasicMaterial({ color: '#ffd9b0', toneMapped: false }),
+      rim: new THREE.MeshBasicMaterial({ color: '#ffb977', toneMapped: false }),
+      setLevel(k, glow = 1) {
+        this.back.color.setScalar(k)
+        this.lip.color.setScalar(0.35 + k * 0.65)
+        this.tunnel.color.setScalar(k)
+        this.led.color.set('#ffd9b0').multiplyScalar(k * glow * 2)
+        this.rim.color.set('#ffb977').multiplyScalar(k * glow * 1.4)
+      },
+    }),
+    [map, lipMap, labelH],
+  )
+}
+
+export function NicheBox({ w, h, d, mats }) {
+  const tunnel = useMemo(() => tunnelGeometry(w, h, d), [w, h, d])
+  return (
+    <group>
+      <mesh geometry={tunnel} material={mats.tunnel} />
+      <mesh material={mats.back} position-z={-d}>
+        <planeGeometry args={[w, h]} />
+      </mesh>
+      {/* buza raftului, în fața platanului, cu numele și prețul */}
+      <mesh material={mats.lip} position={[0, -h / 2 + mats.labelH / 2, 0.004]}>
+        <planeGeometry args={[w, mats.labelH]} />
+      </mesh>
+      {/* bara LED din tavanul nișei, aproape de deschidere */}
+      <mesh material={mats.led} position={[0, h / 2 - 0.012, -0.1]} rotation-x={Math.PI / 2}>
+        <planeGeometry args={[w - 0.08, 0.03]} />
+      </mesh>
+    </group>
+  )
+}
+
+// platanul: disc negru satinat cu un inel cald pe margine și o umbră moale sub produs
+const shadowTex = (() => {
+  if (typeof document === 'undefined') return null
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')
+  const grd = g.createRadialGradient(64, 64, 4, 64, 64, 64)
+  grd.addColorStop(0, 'rgba(0,0,0,0.75)')
+  grd.addColorStop(1, 'rgba(0,0,0,0)')
+  g.fillStyle = grd
+  g.fillRect(0, 0, 128, 128)
+  return new THREE.CanvasTexture(c)
+})()
+const plinthMat = new THREE.MeshStandardMaterial({ color: '#141312', metalness: 0.6, roughness: 0.35 })
+const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, toneMapped: false })
+
+export function Plinth({ r, rim, ...props }) {
+  return (
+    <group {...props}>
+      <mesh material={plinthMat} position-y={-0.025}>
+        <cylinderGeometry args={[r, r * 1.02, 0.05, 64]} />
+      </mesh>
+      <mesh material={rim} position-y={0.006} rotation-x={-Math.PI / 2}>
+        <ringGeometry args={[r * 0.985, r * 1.005, 96]} />
+      </mesh>
+      <mesh material={shadowMat} position-y={0.004} rotation-x={-Math.PI / 2}>
+        <circleGeometry args={[r * 0.8, 48]} />
+      </mesh>
+    </group>
+  )
+}
+
+// produsul pe platan: se rotește încet pe raft, mai repede la hover; selectat, vine în față,
+// crește și ascultă de tragerea cu mouse-ul (drag), cu inerție
+const TAU = Math.PI * 2
+const FRONT_ANGLE = -0.4
+
+export function Spinner({ id, w, h, r, active, selected, phase = 0, room }) {
+  const ref = useRef()
+  const inner = useRef()
+  const st = useRef({ spin: phase, act: 0, sel: 0 })
+  // mărimea reală se măsoară după primul render al modelului
+  const [b, setB] = useState(() => knownBounds(id))
+  useLayoutEffect(() => {
+    if (!b && inner.current) setB(measure(id, inner.current))
+  }, [b, id])
+  const s = useMemo(() => (b ? fitScale(b.size, w, h, r) : 0), [b, w, h, r])
+  // cât poate crește în detaliu fără să iasă din nișă (room = [lățime, înălțime] libere)
+  const grow = useMemo(() => {
+    if (!b || !room) return 0.32
+    return Math.max(0, Math.min(0.32, room[0] / (s * b.size.x) - 1, room[1] / (s * b.size.y) - 1))
+  }, [b, s, room])
+  useFrame((state, dt) => {
+    const k = st.current
+    const g = ref.current
+    if (!g || !b) return
+    const grab = selected && drag.down
+    // la deschidere produsul se întoarce întâi cu fața, apoi continuă rotirea lentă
+    if (selected && !k.was) {
+      k.spin = ((k.spin % TAU) + TAU) % TAU
+      if (k.spin > Math.PI) k.spin -= TAU
+      k.align = true
+    }
+    k.was = selected
+    if (k.align) {
+      easing.damp(k, 'spin', FRONT_ANGLE, 0.35, dt)
+      if (Math.abs(k.spin - FRONT_ANGLE) < 0.01 || grab) k.align = false
+    } else if (!reducedMotion && !grab) k.spin += dt * (selected ? 0.3 : 0.28 + k.act * 0.9)
+    easing.damp(k, 'act', active ? 1 : 0, 0.2, dt)
+    easing.damp(k, 'sel', selected ? 1 : 0, 0.35, dt)
+    g.rotation.y = k.spin + (selected ? drag.x : 0)
+    easing.damp(g.rotation, 'x', selected && !reducedMotion ? -state.pointer.y * 0.18 : 0, 0.3, dt)
+    const sc = s * (1 + k.act * 0.05 + k.sel * grow)
+    g.scale.setScalar(sc)
+    const bob = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.9 + phase * 3) * 0.015
+    // originea grupului e pe platan: produsul plutește puțin deasupra lui
+    const half = (sc * b.size.y) / 2
+    g.position.set(0, half + 0.07 + bob + k.sel * 0.05, k.sel * 0.42 + k.act * 0.06)
+  })
+  return (
+    <group ref={ref} scale={0.0001}>
+      {/* modelul, mutat cu centrul în origine */}
+      <group ref={inner} position={b ? [-b.center.x, -b.center.y, -b.center.z] : [0, 0, 0]}>
+        <PartModel id={id} />
+      </group>
+    </group>
+  )
+}

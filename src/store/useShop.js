@@ -1,0 +1,112 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import { bySlug, buildBySlug, buildPrice, optionPrice, visibleProducts } from '../data/products'
+
+let toastTimer
+
+export const useShop = create(
+  persist(
+    (set, get) => ({
+      // coș: { key, id, opt, qty } sau, pentru un pachet, { key, id, bundle: true, qty }
+      cart: [],
+      // opțiunea aleasă în pagina produsului: id -> { opt }
+      variants: {},
+
+      // favorite: lista de id-uri, salvată
+      favorites: [],
+
+      // starea showroom-ului (nu se salvează)
+      filter: 'all',
+      brand: 'all',
+      query: '',
+      sort: 'featured',
+      onlyFav: false,
+      hovered: null,
+      focusId: null,
+      cartOpen: false,
+      // miniaturile randate din modelele 3D: id -> dataURL
+      thumbs: {},
+      setThumb: (id, url) => set((s) => ({ thumbs: { ...s.thumbs, [id]: url } })),
+      toast: null,
+
+      setVariant: (id, patch) =>
+        set((s) => ({ variants: { ...s.variants, [id]: { ...variantOf(s, id), ...patch } } })),
+
+      add: (id, { opt = 0, qty = 1, bundle = false } = {}) => {
+        const key = bundle ? `pachet:${id}` : `${id}:${opt}`
+        set((s) => {
+          const hit = s.cart.find((i) => i.key === key)
+          const cart = hit
+            ? s.cart.map((i) => (i.key === key ? { ...i, qty: i.qty + qty } : i))
+            : [...s.cart, bundle ? { key, id, bundle, qty } : { key, id, opt, qty }]
+          return { cart }
+        })
+        get().notify(`${bundle ? buildBySlug(id).name : bySlug(id).name} e în coș`)
+      },
+      setQty: (key, qty) =>
+        set((s) => ({
+          cart: qty <= 0 ? s.cart.filter((i) => i.key !== key) : s.cart.map((i) => (i.key === key ? { ...i, qty } : i)),
+        })),
+      clear: () => set({ cart: [] }),
+
+      setFilter: (filter) => set({ filter, focusId: null }),
+      setBrand: (brand) => set({ brand, focusId: null }),
+      setQuery: (query) => set({ query, focusId: null }),
+      setSort: (sort) => set({ sort }),
+      setOnlyFav: (onlyFav) => set({ onlyFav, focusId: null }),
+      resetFilters: () => set({ filter: 'all', brand: 'all', query: '', onlyFav: false, sort: 'featured', focusId: null }),
+      toggleFav: (id) => {
+        const on = get().favorites.includes(id)
+        set((s) => ({ favorites: on ? s.favorites.filter((x) => x !== id) : [...s.favorites, id] }))
+        get().notify(on ? 'Scos de la favorite' : `${bySlug(id).brand} ${bySlug(id).name} e la favorite`)
+      },
+      setHovered: (hovered) => set({ hovered }),
+      setFocusId: (focusId) => set({ focusId }),
+      setCartOpen: (cartOpen) => set({ cartOpen }),
+      notify: (text) => {
+        clearTimeout(toastTimer)
+        set({ toast: { text, at: Date.now() } })
+        toastTimer = setTimeout(() => set({ toast: null }), 2600)
+      },
+    }),
+    {
+      name: 'pcshop',
+      // v2: catalog nou; coșurile vechi conțin produse care nu mai există
+      version: 3,
+      // v3: catalog extins; coșul vechi rămâne valabil (id-urile s-au păstrat)
+      migrate: (old, v) => (v === 2 ? { ...old, favorites: [] } : { cart: [], variants: {}, favorites: [] }),
+      partialize: (s) => ({ cart: s.cart, variants: s.variants, favorites: s.favorites }),
+    },
+  ),
+)
+
+// opțiunea curentă pentru un produs
+export function variantOf(state, id) {
+  return { opt: 0, ...state.variants[id] }
+}
+// hook: selectează obiectul brut (stabil) și îl completează în afara selectorului
+export function useVariant(id) {
+  const raw = useShop((s) => s.variants[id])
+  return { opt: 0, ...raw }
+}
+
+// lista de pe perete, după filtre; selectorul întoarce un obiect nou, deci îl memorăm pe chei
+let memoKey = ''
+let memoList = []
+export function selectVisible(s) {
+  const key = [s.filter, s.brand, s.query, s.sort, s.onlyFav, s.onlyFav ? s.favorites.join() : ''].join('|')
+  if (key !== memoKey) {
+    memoKey = key
+    memoList = visibleProducts(s)
+  }
+  return memoList
+}
+export const useVisible = () => useShop(selectVisible)
+
+export const cartCount = (cart) => cart.reduce((n, i) => n + i.qty, 0)
+// prețul unei linii; pachetul are reducerea lui, piesele separate au prețul opțiunii
+export const lineTotal = (i) => {
+  if (i.bundle) return buildBySlug(i.id) ? buildPrice(buildBySlug(i.id)).total * i.qty : 0
+  return bySlug(i.id) ? optionPrice(bySlug(i.id), i.opt) * i.qty : 0
+}
+export const cartTotal = (cart) => cart.reduce((n, i) => n + lineTotal(i), 0)

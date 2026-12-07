@@ -1,0 +1,163 @@
+// Peretele: titlul, filtrele (categorie, marcă, ordine), numărul de rezultate,
+// starea goală și bara de derulare a peretelui.
+import { Link } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import { RotateCcw } from 'lucide-react'
+import { BRANDS, CATEGORIES, products } from '../data/products'
+import { useShop, useVisible } from '../store/useShop'
+import { EASE, fadeIn } from './ui'
+import { view } from '../three/layout'
+
+const SORTS = [
+  { id: 'featured', label: 'Recomandate' },
+  { id: 'price-asc', label: 'Preț crescător' },
+  { id: 'price-desc', label: 'Preț descrescător' },
+  { id: 'stock', label: 'Cele mai multe în stoc' },
+]
+
+// bara cu mărci din stânga: un click arată doar piesele firmei respective
+function BrandRail() {
+  const brand = useShop((s) => s.brand)
+  const filter = useShop((s) => s.filter)
+  const { setBrand, setFilter, setQuery } = useShop.getState()
+  const inCat = (b) => products.filter((p) => p.brand === b && (filter === "all" || p.cat === filter)).length
+  const pick = (b) => {
+    setQuery("")
+    // dacă firma n-are nimic în categoria aleasă, arătăm toate piesele ei
+    if (b !== "all" && !inCat(b)) setFilter("all")
+    setBrand(b)
+    view.target = 0
+  }
+  return (
+    <nav className="brand-rail" aria-label="Mărci">
+      <p className="rail-title">Mărci</p>
+      <ul>
+        <li>
+          <button type="button" className={`rail-item${brand === "all" ? " is-on" : ""}`} aria-pressed={brand === "all"} onClick={() => pick("all")}>
+            <span className="rail-mark" aria-hidden="true">∗</span>
+            <span className="rail-name">Toate</span>
+            <span className="rail-count tabular">{filter === "all" ? products.length : products.filter((p) => p.cat === filter).length}</span>
+          </button>
+        </li>
+        {BRANDS.map((b) => {
+          const n = inCat(b)
+          const on = brand === b
+          return (
+            <li key={b}>
+              <button type="button" className={`rail-item${on ? " is-on" : ""}${n ? "" : " is-dim"}`} aria-pressed={on} onClick={() => pick(b)}>
+                {on && <motion.span layoutId="rail-bg" className="rail-bg" transition={{ duration: 0.22, ease: EASE }} />}
+                <span className="rail-mark" aria-hidden="true">
+                  {b.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}
+                </span>
+                <span className="rail-name">{b}</span>
+                <span className="rail-count tabular">{n || products.filter((p) => p.brand === b).length}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
+
+export function WallOverlay() {
+  const filter = useShop((s) => s.filter)
+  const brand = useShop((s) => s.brand)
+  const sort = useShop((s) => s.sort)
+  const query = useShop((s) => s.query)
+  const onlyFav = useShop((s) => s.onlyFav)
+  const { setFilter, setBrand, setSort, resetFilters } = useShop.getState()
+  const list = useVisible()
+  const brands = new Set(list.map((p) => p.brand)).size
+  const units = list.reduce((n, p) => n + p.stock, 0)
+  const filtered = filter !== 'all' || brand !== 'all' || query || onlyFav || sort !== 'featured'
+  // mărcile care au produse în categoria aleasă
+  const brandChoices = BRANDS.filter((b) => products.some((p) => p.brand === b && (filter === 'all' || p.cat === filter)))
+
+  return (
+    <motion.section className="wall-ui" {...fadeIn}>
+      <div className="wall-head">
+        <h1>{onlyFav ? 'Favoritele tale.' : query ? `„${query}”` : brand !== 'all' ? `Toate piesele ${brand}.` : 'Componente, văzute de aproape.'}</h1>
+        <p className="lead">
+          <span className="tabular">{list.length}</span> {list.length === 1 ? 'piesă' : 'piese'} de la <span className="tabular">{brands}</span>{' '}
+          {brands === 1 ? 'marcă' : 'mărci'}, <span className="tabular">{units}</span> bucăți în depozit. Modelate 3D după dimensiunile reale.
+        </p>
+      </div>
+
+      <AnimatePresence>
+        {list.length === 0 && (
+          <motion.div className="empty-wall" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25, ease: EASE }}>
+            <p>{onlyFav ? 'Încă n-ai pus nimic la favorite. Apasă inima din pagina unui produs.' : 'Nicio piesă nu se potrivește cu filtrele.'}</p>
+            <button type="button" className="ghost" onClick={resetFilters}>
+              Arată toate piesele
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <BrandRail />
+
+      <div className="wall-scrollbar" aria-hidden="true">
+        <span />
+      </div>
+
+      <div className="wall-foot">
+        <div className="chips" role="group" aria-label="Filtrează după categorie">
+          {CATEGORIES.map((c) => (
+            <button key={c.id} type="button" className={`chip${filter === c.id ? ' is-on' : ''}`} aria-pressed={filter === c.id} onClick={() => setFilter(c.id)}>
+              {filter === c.id && <motion.span layoutId="chip-bg" className="chip-bg" transition={{ duration: 0.22, ease: EASE }} />}
+              <span className="chip-label">{c.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="toolbar">
+          <label className="select">
+            <span>Marcă</span>
+            <select value={brandChoices.includes(brand) ? brand : 'all'} onChange={(e) => setBrand(e.target.value)}>
+              <option value="all">Toate mărcile</option>
+              {brandChoices.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="select">
+            <span>Ordine</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value)}>
+              {SORTS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          {filtered && (
+            <button type="button" className="reset" onClick={resetFilters}>
+              <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" /> Resetează
+            </button>
+          )}
+          <p className="foot-note">
+            <span aria-hidden="true">
+              <kbd>/</kbd> caută · <kbd>←</kbd>
+              <kbd>→</kbd> alegi · rotița derulează
+            </span>
+          </p>
+        </div>
+      </div>
+
+      {/* aceeași listă, pentru cititoare de ecran și tastatură */}
+      <nav className="sr-list" aria-label="Componentele afișate">
+        <ul>
+          {list.map((p) => (
+            <li key={p.id}>
+              <Link to={`/produs/${p.id}`}>
+                {p.brand} {p.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </motion.section>
+  )
+}
