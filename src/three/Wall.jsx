@@ -41,7 +41,7 @@ const tileGeo = (() => {
   s.holes.push(p)
   return new THREE.ShapeGeometry(s)
 })()
-const wallMat = new THREE.MeshStandardMaterial({ color: '#121110', roughness: 0.9, metalness: 0 })
+const wallMat = new THREE.MeshStandardMaterial({ color: '#111112', roughness: 0.9, metalness: 0 })
 
 function ProductNiche({ p, slot, selected, interactive }) {
   const navigate = useNavigate()
@@ -50,7 +50,7 @@ function ProductNiche({ p, slot, selected, interactive }) {
   const focused = useShop((s) => s.focusId === p.id)
   const setHovered = useShop((s) => s.setHovered)
   const label = useMemo(
-    () => ({ brand: p.brand.toUpperCase(), kind: catLabel(p.cat).toUpperCase(), title: p.name, sub: `${lei(p.price)}  ·  ${p.stock > 0 ? `${p.stock} în stoc` : 'la comandă'}` }),
+    () => ({ brand: p.brand.toUpperCase(), kind: catLabel(p.cat), title: p.name, price: lei(p.price), stock: p.stock > 3 ? `${p.stock} în stoc` : p.stock > 0 ? `ultimele ${p.stock}` : 'la comandă' }),
     [p],
   )
   const mats = useNicheMaterials(NICHE_W, NICHE_H, label, LABEL_H)

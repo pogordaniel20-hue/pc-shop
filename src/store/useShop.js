@@ -3,6 +3,8 @@ import { persist } from 'zustand/middleware'
 import { bySlug, buildBySlug, buildPrice, optionPrice, visibleProducts } from '../data/products'
 
 let toastTimer
+// câte piese stau pe perete deodată: puține modele 3D = scenă fluidă; restul se cer cu „Arată încă”
+export const PAGE = 8
 
 export const useShop = create(
   persist(
@@ -21,6 +23,7 @@ export const useShop = create(
       query: '',
       sort: 'featured',
       onlyFav: false,
+      limit: PAGE,
       hovered: null,
       focusId: null,
       cartOpen: false,
@@ -49,12 +52,13 @@ export const useShop = create(
         })),
       clear: () => set({ cart: [] }),
 
-      setFilter: (filter) => set({ filter, focusId: null }),
-      setBrand: (brand) => set({ brand, focusId: null }),
-      setQuery: (query) => set({ query, focusId: null }),
-      setSort: (sort) => set({ sort }),
-      setOnlyFav: (onlyFav) => set({ onlyFav, focusId: null }),
-      resetFilters: () => set({ filter: 'all', brand: 'all', query: '', onlyFav: false, sort: 'featured', focusId: null }),
+      setFilter: (filter) => set({ filter, focusId: null, limit: PAGE }),
+      setBrand: (brand) => set({ brand, focusId: null, limit: PAGE }),
+      setQuery: (query) => set({ query, focusId: null, limit: PAGE }),
+      setSort: (sort) => set({ sort, limit: PAGE }),
+      setOnlyFav: (onlyFav) => set({ onlyFav, focusId: null, limit: PAGE }),
+      resetFilters: () => set({ filter: 'all', brand: 'all', query: '', onlyFav: false, sort: 'featured', focusId: null, limit: PAGE }),
+      showMore: () => set((s) => ({ limit: s.limit + PAGE })),
       toggleFav: (id) => {
         const on = get().favorites.includes(id)
         set((s) => ({ favorites: on ? s.favorites.filter((x) => x !== id) : [...s.favorites, id] }))
@@ -90,16 +94,29 @@ export function useVariant(id) {
   return { opt: 0, ...raw }
 }
 
-// lista de pe perete, după filtre; selectorul întoarce un obiect nou, deci îl memorăm pe chei
+// toate piesele care trec de filtre; selectorul întoarce un obiect nou, deci îl memorăm pe chei
 let memoKey = ''
 let memoList = []
-export function selectVisible(s) {
+export function selectMatches(s) {
   const key = [s.filter, s.brand, s.query, s.sort, s.onlyFav, s.onlyFav ? s.favorites.join() : ''].join('|')
   if (key !== memoKey) {
     memoKey = key
     memoList = visibleProducts(s)
   }
   return memoList
+}
+export const useMatches = () => useShop(selectMatches)
+
+// ce stă pe perete: primele „limit” din potriviri
+let pageKey = null
+let pageList = []
+export function selectVisible(s) {
+  const all = selectMatches(s)
+  if (pageKey?.all !== all || pageKey.limit !== s.limit) {
+    pageKey = { all, limit: s.limit }
+    pageList = all.slice(0, s.limit)
+  }
+  return pageList
 }
 export const useVisible = () => useShop(selectVisible)
 

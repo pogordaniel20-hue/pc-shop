@@ -35,6 +35,11 @@ export function Price({ value, className }) {
 // inițialele mărcii pe o placă întunecată
 export function Thumb({ p, className = '' }) {
   const src = useShop((s) => s.thumbs[p.id])
+  // randarea se cere doar când miniatura apare; modulul 3D se încarcă separat
+  useEffect(() => {
+    if (src) return
+    import('../three/thumbs').then((m) => m.requestThumb(p.id, useShop.getState().setThumb))
+  }, [src, p.id])
   return (
     <span className={`thumb ${className}${src ? ' is-ready' : ''}`} data-brand={p.brand.slice(0, 2).toUpperCase()}>
       {src && <img src={src} alt="" decoding="async" />}

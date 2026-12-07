@@ -57,12 +57,15 @@ function hexPlate(w, d, r) {
   return extrude(s, 1.2, 0.2, 1)
 }
 
-export default function PSU({ theme = 'sp12' }) {
-  const t = THEMES[theme]
+export default function PSU({ theme = 'sp12', name, rating }) {
+  // aceeași carcasă pe toată gama; pe lateral scrie modelul și puterea lui
+  const base = THEMES[theme]
+  const t = { ...base, lines: base.lines.map((l, i) => (i === 1 && name ? { ...l, text: name } : i === 2 && rating ? { ...l, text: rating } : l)) }
+  const sku = name ?? ''
   const { W, D, T } = t
   const shell = M.satinBlack()
   const side = label({
-    key: `psu-side:${theme}`,
+    key: `psu-side:${theme}${sku}`,
     w: 2048,
     h: Math.round((2048 * T) / D),
     bg: '#18191c',
@@ -72,7 +75,7 @@ export default function PSU({ theme = 'sp12' }) {
     },
     lines: t.lines,
   })
-  const sideMat = M.map(`psu-side:${theme}`, side, { metalness: 0.55, roughness: 0.38 })
+  const sideMat = M.map(`psu-side:${theme}${sku}`, side, { metalness: 0.55, roughness: 0.38 })
 
   const grill = useMemo(() => {
     if (t.grill === 'hex') return hexPlate(W, D, t.fan / 2 + 2)

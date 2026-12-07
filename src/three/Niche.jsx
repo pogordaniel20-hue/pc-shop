@@ -7,8 +7,8 @@ import * as THREE from 'three'
 import { PartModel, fitScale, knownBounds, measure } from './parts'
 import { drag, reducedMotion } from './layout'
 
-const FRONT = new THREE.Color('#0b0a09') // muchia dinspre cameră a pereților interiori
-const BACK = new THREE.Color('#3b342d') // spre fundul luminat
+const FRONT = new THREE.Color('#0a0a0a') // muchia dinspre cameră a pereților interiori
+const BACK = new THREE.Color('#3a3a3c') // spre fundul luminat
 
 // perete plan cu câte un gol dreptunghiular pentru fiecare nișă
 export function holeWallGeometry(rects, pad = 40) {
@@ -64,13 +64,13 @@ function useBackTexture(w, h, label) {
   const tex = useMemo(() => {
     // fundul e la fel în toate nișele: o singură textură
     if (!label && shared.has(`${w}x${h}`)) return shared.get(`${w}x${h}`)
-    const ppu = label ? 520 : 300
+    const ppu = label ? 900 : 300
     const c = document.createElement('canvas')
     c.width = Math.round(w * ppu)
     c.height = Math.round(h * ppu)
     const t = new THREE.CanvasTexture(c)
     t.colorSpace = THREE.SRGBColorSpace
-    t.anisotropy = 4
+    t.anisotropy = 8
     t.userData = { c, ppu }
     if (!label) shared.set(`${w}x${h}`, t)
     return t
@@ -81,51 +81,64 @@ function useBackTexture(w, h, label) {
     const g = c.getContext('2d')
     const draw = () => {
       if (label) {
-        // buza: neagră mată, cu o linie caldă sus, unde cade lumina
-        g.fillStyle = '#100f0e'
+        // buza: neagră mată, cu un fir alb sus; textul aliniat la stânga, ca o etichetă de galerie
+        g.fillStyle = '#0d0d0e'
         g.fillRect(0, 0, c.width, c.height)
-        const edge = g.createLinearGradient(0, 0, 0, c.height * 0.25)
-        edge.addColorStop(0, 'rgba(255,214,170,0.22)')
-        edge.addColorStop(1, 'rgba(255,214,170,0)')
-        g.fillStyle = edge
-        g.fillRect(0, 0, c.width, c.height * 0.25)
-        const cx = c.width / 2
-        g.textAlign = 'center'
+        g.fillStyle = 'rgba(255,255,255,0.16)'
+        g.fillRect(0, 0, c.width, Math.max(2, Math.round(0.004 * ppu)))
+        const SANS = 'Geist, Inter, system-ui, sans-serif'
+        const px = (k) => Math.round(k * ppu)
+        const left = px(0.14)
+        const right = c.width - px(0.14)
+        const room = right - left
         g.textBaseline = 'alphabetic'
-        if (label.brand) {
-          // rândul 1: marca, mare și în culoarea accentului, apoi tipul piesei
-          const bf = `700 ${Math.round(0.085 * ppu)}px "Geist Mono", ui-monospace, monospace`
-          const kf = `500 ${Math.round(0.062 * ppu)}px "Geist Mono", ui-monospace, monospace`
-          g.letterSpacing = `${Math.round(0.012 * ppu)}px`
-          g.font = bf
-          const bw = g.measureText(label.brand).width
-          g.font = kf
-          const kw = g.measureText('  ·  ' + label.kind).width
-          let x = cx - (bw + kw) / 2
-          g.textAlign = 'left'
-          g.font = bf
-          g.fillStyle = '#ffb977'
-          g.fillText(label.brand, x, c.height * 0.3)
-          x += bw
-          g.font = kf
-          g.fillStyle = '#8f867b'
-          g.fillText('  ·  ' + label.kind, x, c.height * 0.3)
-          g.letterSpacing = '0px'
-          g.textAlign = 'center'
+        // potrivește textul în lățime micșorând fontul, nu strivindu-l
+        const fit = (text, weight, size, max) => {
+          let s = size
+          g.font = `${weight} ${px(s)}px ${SANS}`
+          while (g.measureText(text).width > max && s > size * 0.6) {
+            s *= 0.94
+            g.font = `${weight} ${px(s)}px ${SANS}`
+          }
         }
-        g.fillStyle = '#f4efe8'
-        g.font = `600 ${Math.round((label.brand ? 0.098 : 0.105) * ppu)}px Geist, Inter, system-ui, sans-serif`
-        g.fillText(label.title, cx, c.height * (label.brand ? 0.6 : 0.5), c.width * 0.92)
-        g.fillStyle = '#a2988c'
-        g.font = `400 ${Math.round(0.07 * ppu)}px Geist, Inter, system-ui, sans-serif`
-        g.fillText(label.sub, cx, c.height * (label.brand ? 0.86 : 0.8), c.width * 0.9)
+        if (label.brand) {
+          // rândul 1: MARCA (alb) și tipul piesei (gri), rândul 2: modelul, rândul 3: preț și stoc
+          g.textAlign = 'left'
+          g.letterSpacing = `${px(0.006)}px`
+          g.font = `700 ${px(0.1)}px ${SANS}`
+          g.fillStyle = '#ffffff'
+          g.fillText(label.brand, left, c.height * 0.28)
+          const bw = g.measureText(label.brand).width
+          g.font = `500 ${px(0.085)}px ${SANS}`
+          g.fillStyle = '#8a8a8f'
+          g.fillText(label.kind, left + bw + px(0.06), c.height * 0.28)
+          g.letterSpacing = '0px'
+          fit(label.title, 600, 0.16, room)
+          g.fillStyle = '#f2f2f3'
+          g.fillText(label.title, left, c.height * 0.6)
+          g.font = `600 ${px(0.095)}px ${SANS}`
+          g.fillStyle = '#d4d4d8'
+          g.fillText(label.price, left, c.height * 0.87)
+          g.textAlign = 'right'
+          g.fillStyle = '#86868b'
+          g.font = `500 ${px(0.085)}px ${SANS}`
+          g.fillText(label.stock, right, c.height * 0.87)
+        } else {
+          g.textAlign = 'center'
+          fit(label.title, 600, 0.16, room)
+          g.fillStyle = '#f2f2f2'
+          g.fillText(label.title, c.width / 2, c.height * 0.5)
+          g.fillStyle = '#8e8e93'
+          g.font = `500 ${px(0.095)}px ${SANS}`
+          g.fillText(label.sub, c.width / 2, c.height * 0.82)
+        }
       } else {
-        g.fillStyle = '#0f0e0d'
+        g.fillStyle = '#0e0e0f'
         g.fillRect(0, 0, c.width, c.height)
         const grd = g.createRadialGradient(c.width / 2, c.height * 0.05, 10, c.width / 2, c.height * 0.3, c.width * 0.62)
-        grd.addColorStop(0, '#54483e')
-        grd.addColorStop(0.45, '#28221d')
-        grd.addColorStop(1, 'rgba(15,14,13,0)')
+        grd.addColorStop(0, '#4e4e52')
+        grd.addColorStop(0.45, '#232325')
+        grd.addColorStop(1, 'rgba(14,14,15,0)')
         g.fillStyle = grd
         g.fillRect(0, 0, c.width, c.height)
       }
@@ -133,7 +146,7 @@ function useBackTexture(w, h, label) {
     }
     draw()
     document.fonts?.ready.then(draw)
-  }, [tex, label?.title, label?.sub]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tex, label?.title, label?.sub, label?.price, label?.stock]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return tex
 }
@@ -148,14 +161,14 @@ export function useNicheMaterials(w, h, label, labelH = 0.44) {
       lip: new THREE.MeshBasicMaterial({ map: lipMap, toneMapped: false }),
       labelH,
       tunnel: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
-      led: new THREE.MeshBasicMaterial({ color: '#ffd9b0', toneMapped: false }),
-      rim: new THREE.MeshBasicMaterial({ color: '#ffb977', toneMapped: false }),
+      led: new THREE.MeshBasicMaterial({ color: '#f4f6fa', toneMapped: false }),
+      rim: new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }),
       setLevel(k, glow = 1) {
         this.back.color.setScalar(k)
         this.lip.color.setScalar(0.35 + k * 0.65)
         this.tunnel.color.setScalar(k)
-        this.led.color.set('#ffd9b0').multiplyScalar(k * glow * 2)
-        this.rim.color.set('#ffb977').multiplyScalar(k * glow * 1.4)
+        this.led.color.set('#f4f6fa').multiplyScalar(k * glow * 2)
+        this.rim.color.set('#ffffff').multiplyScalar(k * glow * 0.9)
       },
     }),
     [map, lipMap, labelH],
@@ -195,7 +208,7 @@ const shadowTex = (() => {
   g.fillRect(0, 0, 128, 128)
   return new THREE.CanvasTexture(c)
 })()
-const plinthMat = new THREE.MeshStandardMaterial({ color: '#141312', metalness: 0.6, roughness: 0.35 })
+const plinthMat = new THREE.MeshStandardMaterial({ color: '#141415', metalness: 0.6, roughness: 0.35 })
 const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, toneMapped: false })
 
 export function Plinth({ r, rim, ...props }) {

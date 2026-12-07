@@ -1,28 +1,28 @@
 /*
-  Sistemul vizual: showroom întunecat, cald, ca o vitrină noaptea.
-  - Produsele 3D sunt vedeta: nișe de grafit, lumină caldă de sus, interfața stă în sticlă fumurie.
-  - Un singur accent, chihlimbarul luminii din nișe (#f0a35e), pentru tot ce se apasă.
-  - Geist pentru text și titluri, Geist Mono pentru coduri și cifre mici.
-  - Fără alb pur: textul e un alb cald (#f2ede6), suprafețele sunt grafit cu linii fine.
+  Sistemul vizual: showroom monocrom, ca o galerie noaptea.
+  - Produsele 3D sunt vedeta: nișe de grafit, lumină albă de sus, interfața în sticlă fumurie neutră.
+  - Negru, griuri și puțin alb: albul e rezervat pentru ce se apasă și pentru ce e ales.
+  - Geist pentru tot textul; cifrele sunt tabulare, etichetele mici nu coboară sub 12 px.
+  - Fără culori calde și fără accente colorate; doar stocul folosește verde, ca semnal.
 */
 :root {
-  --blue: #f0a35e;
-  --blue-focus: #ffb977;
-  --blue-dark: #ffb977;
-  --accent-ink: #1a120b;
-  --ink: #f2ede6;
-  --ink-80: #cfc7bc;
-  --ink-48: #968d82;
-  --parchment: #1a1816;
-  --pearl: #211e1b;
-  --hairline: rgba(255, 240, 220, 0.09);
-  --tile: #141210;
-  --tile-2: #1d1a17;
-  --glass: rgba(20, 18, 16, 0.72);
-  --glass-line: rgba(255, 236, 214, 0.1);
-  --on-dark: #f2ede6;
-  --on-dark-2: #a1978b;
-  --chip: rgba(255, 240, 220, 0.08);
+  --blue: #ececee;
+  --blue-focus: #ffffff;
+  --blue-dark: #ffffff;
+  --accent-ink: #0a0a0b;
+  --ink: #f2f2f3;
+  --ink-80: #c7c7cc;
+  --ink-48: #8a8a8f;
+  --parchment: #19191b;
+  --pearl: #1f1f21;
+  --hairline: rgba(255, 255, 255, 0.09);
+  --tile: #131315;
+  --tile-2: #1c1c1e;
+  --glass: rgba(18, 18, 20, 0.72);
+  --glass-line: rgba(255, 255, 255, 0.1);
+  --on-dark: #f2f2f3;
+  --on-dark-2: #98989d;
+  --chip: rgba(255, 255, 255, 0.08);
   --error: #ff6b5e;
   --ok: #7ad38f;
 
@@ -47,7 +47,7 @@ body,
 }
 body {
   margin: 0;
-  background: #0a0908;
+  background: #0a0a0b;
   color: var(--on-dark);
   font-family: var(--text);
   font-size: 16px;
@@ -124,7 +124,7 @@ kbd {
 .stage-fallback {
   position: absolute !important;
   inset: 0;
-  background: #0a0908;
+  background: #0a0a0b;
 }
 .stage {
   touch-action: none;
@@ -143,7 +143,7 @@ kbd {
   gap: 16px;
   align-items: center;
   padding: 0 var(--pad);
-  background: linear-gradient(to bottom, rgba(10, 9, 8, 0.86), rgba(10, 9, 8, 0.5));
+  background: linear-gradient(to bottom, rgba(10, 10, 11, 0.86), rgba(10, 10, 11, 0.5));
   border-bottom: 1px solid var(--glass-line);
   backdrop-filter: saturate(140%) blur(18px);
   -webkit-backdrop-filter: saturate(140%) blur(18px);
@@ -166,7 +166,7 @@ kbd {
   height: 14px;
   border-radius: 4px;
   border: 2px solid var(--blue);
-  box-shadow: 0 0 12px rgba(240, 163, 94, 0.55);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
 }
 .hdr-nav {
   display: flex;
@@ -252,7 +252,7 @@ kbd {
   line-height: 1.02;
   font-weight: 650;
   letter-spacing: -0.045em;
-  background: linear-gradient(180deg, #fff6ea 30%, #c9b9a6);
+  background: linear-gradient(180deg, #ffffff 30%, #8e8e93);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -297,7 +297,7 @@ kbd {
   transition: transform 120ms var(--ease);
 }
 .chip:hover {
-  background: rgba(255, 240, 220, 0.14);
+  background: rgba(255, 255, 255, 0.14);
 }
 .chip:active {
   transform: scale(0.95);
@@ -307,7 +307,7 @@ kbd {
   inset: 0;
   border-radius: inherit;
   background: var(--blue);
-  box-shadow: 0 0 24px rgba(240, 163, 94, 0.35);
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.16);
 }
 .chip-label {
   position: relative;
@@ -363,7 +363,7 @@ kbd {
   padding: 0 26px 0 2px;
   border: 0;
   background: transparent
-    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%23f0a35e%27 fill=%27none%27 stroke-width=%271.5%27/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%23ececee%27 fill=%27none%27 stroke-width=%271.5%27/%3E%3C/svg%3E")
     no-repeat right 10px center;
   color: var(--on-dark);
   font: inherit;
@@ -379,7 +379,7 @@ kbd {
   outline-offset: 2px;
 }
 .select option {
-  background: #1d1a17;
+  background: #1c1c1e;
   color: var(--on-dark);
 }
 .reset {
@@ -440,7 +440,7 @@ kbd {
   top: calc(var(--wall-scroll, 0) * 72%);
   border-radius: inherit;
   background: var(--blue);
-  box-shadow: 0 0 10px rgba(240, 163, 94, 0.5);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.23);
 }
 
 /* bara de sus: căutarea */
@@ -467,14 +467,14 @@ kbd {
   height: 36px;
   padding: 0 8px 0 12px;
   border-radius: 980px;
-  background: rgba(255, 240, 220, 0.06);
+  background: rgba(255, 255, 255, 0.06);
   box-shadow: inset 0 0 0 1px var(--glass-line);
   color: var(--on-dark-2);
   transition: background 160ms, box-shadow 160ms;
 }
 .search-field:focus-within {
-  background: rgba(255, 240, 220, 0.1);
-  box-shadow: inset 0 0 0 1px rgba(240, 163, 94, 0.55), 0 0 0 4px rgba(240, 163, 94, 0.12);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 0 4px rgba(255, 255, 255, 0.05);
   color: var(--blue);
 }
 .search-field input {
@@ -516,7 +516,7 @@ kbd {
   overflow-y: auto;
   padding: 6px;
   border-radius: 18px;
-  background: rgba(22, 20, 17, 0.94);
+  background: rgba(20, 20, 22, 0.94);
   box-shadow: inset 0 0 0 1px var(--glass-line), 0 24px 60px rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
@@ -545,7 +545,7 @@ kbd {
   text-align: left;
 }
 .search-hit.is-sel {
-  background: rgba(255, 240, 220, 0.08);
+  background: rgba(255, 255, 255, 0.08);
 }
 .search-text {
   display: flex;
@@ -591,7 +591,7 @@ kbd {
   color: var(--on-dark);
 }
 .fav-btn.is-on {
-  color: #ff7a6b;
+  color: #ffffff;
 }
 .fav-btn .cart-count {
   position: absolute;
@@ -675,7 +675,7 @@ kbd {
   line-height: 0.95;
   filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.7));
   letter-spacing: -0.05em;
-  background: linear-gradient(180deg, #fff6ea 30%, #b9a690);
+  background: linear-gradient(180deg, #ffffff 30%, #8e8e93);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -716,7 +716,7 @@ kbd {
   transform: scale(0.9);
 }
 .fav.is-on {
-  color: #ff7a6b;
+  color: #ffffff;
 }
 .fav.is-on svg {
   fill: currentColor;
@@ -798,7 +798,7 @@ kbd {
   padding: 0 18px;
   border-radius: 980px;
   border: 1px solid var(--glass-line);
-  background: rgba(255, 240, 220, 0.04);
+  background: rgba(255, 255, 255, 0.04);
   color: var(--ink);
   font-size: 14px;
   cursor: pointer;
@@ -811,7 +811,7 @@ kbd {
 .pill.is-on {
   border: 2px solid var(--blue);
   padding: 0 17px;
-  background: rgba(240, 163, 94, 0.1);
+  background: rgba(255, 255, 255, 0.05);
 }
 .pill:has(input:focus-visible) {
   outline: 2px solid var(--blue-focus);
@@ -830,15 +830,15 @@ kbd {
   padding: 11px 22px;
   border: 0;
   border-radius: 980px;
-  background: linear-gradient(180deg, #ffbb7d, #ec9a52);
-  box-shadow: 0 10px 30px rgba(240, 163, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: linear-gradient(180deg, #ffffff, #d8d8dc);
+  box-shadow: 0 10px 30px rgba(255, 255, 255, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   color: var(--accent-ink);
   font-size: 16px;
   font-weight: 600;
   transition: transform 120ms var(--ease), box-shadow 200ms;
 }
 .cta:hover {
-  box-shadow: 0 14px 40px rgba(240, 163, 94, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 14px 40px rgba(255, 255, 255, 0.19), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   text-decoration: none;
 }
 .cta:active {
@@ -1004,7 +1004,7 @@ kbd {
   transition: transform 120ms var(--ease);
 }
 .pd-nav button:hover {
-  background: rgba(40, 35, 30, 0.8);
+  background: rgba(38, 38, 40, 0.8);
 }
 .pd-nav button:active {
   transform: scale(0.95);
@@ -1078,7 +1078,7 @@ kbd {
   width: 48px;
   height: 48px;
   border-radius: 10px;
-  background: radial-gradient(circle at 50% 35%, #2c2722, #15130f 75%);
+  background: radial-gradient(circle at 50% 35%, #2a2a2d, #141416 75%);
   box-shadow: inset 0 0 0 1px var(--glass-line);
   overflow: hidden;
 }
@@ -1113,7 +1113,7 @@ kbd {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(5, 4, 3, 0.6);
+  background: rgba(4, 4, 5, 0.6);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
@@ -1126,7 +1126,7 @@ kbd {
   width: min(440px, 100vw);
   display: flex;
   flex-direction: column;
-  background: rgba(18, 16, 14, 0.94);
+  background: rgba(17, 17, 19, 0.94);
   box-shadow: inset 1px 0 0 var(--glass-line), -30px 0 80px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
@@ -1271,7 +1271,7 @@ kbd {
   inset: 0;
   overflow-y: auto;
   padding: calc(var(--nav-h) + 32px) var(--pad) 64px;
-  background: radial-gradient(1200px 500px at 50% -10%, #2a221b, #0d0c0b 60%);
+  background: radial-gradient(1200px 500px at 50% -10%, #2a2a2d, #0d0d0e 60%);
   color: var(--ink);
 }
 .checkout a,
@@ -1436,7 +1436,7 @@ kbd {
   gap: 16px;
   padding: 10px 10px 10px 20px;
   border-radius: 980px;
-  background: rgba(24, 21, 18, 0.92);
+  background: rgba(22, 22, 24, 0.92);
   box-shadow: inset 0 0 0 1px var(--glass-line), 0 20px 50px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -1583,7 +1583,7 @@ kbd {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 240, 220, 0.15) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
 }
 .rail-item {
   position: relative;
@@ -1602,7 +1602,7 @@ kbd {
   transition: color 140ms, background 140ms;
 }
 .rail-item:hover {
-  background: rgba(255, 240, 220, 0.06);
+  background: rgba(255, 255, 255, 0.06);
   color: var(--on-dark);
 }
 .rail-item.is-dim {
@@ -1612,7 +1612,7 @@ kbd {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: rgba(240, 163, 94, 0.14);
+  background: rgba(255, 255, 255, 0.06);
   box-shadow: inset 2px 0 0 var(--blue);
 }
 .rail-mark,
@@ -1627,7 +1627,7 @@ kbd {
   width: 24px;
   height: 24px;
   border-radius: 7px;
-  background: rgba(255, 240, 220, 0.07);
+  background: rgba(255, 255, 255, 0.07);
   box-shadow: inset 0 0 0 1px var(--glass-line);
   color: var(--ink-48);
   font: 600 9.5px/1 var(--mono);
@@ -1651,7 +1651,7 @@ kbd {
 .rail-item.is-on .rail-mark {
   background: var(--blue);
   color: var(--accent-ink);
-  box-shadow: 0 0 14px rgba(240, 163, 94, 0.45);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.20);
 }
 .rail-item.is-on .rail-count {
   color: var(--blue);
@@ -1666,4 +1666,212 @@ kbd {
   .wall-foot {
     left: calc(var(--pad) + 212px);
   }
+}
+
+/* ---------- monocrom: tipografie curată și detalii de galerie ---------- */
+body {
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'ss01', 'cv11';
+}
+/* fond: un grăunte fin peste scenă, ca să nu pară plastic */
+.stage-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.wall-head h1 {
+  background: none;
+  color: #f5f5f7;
+  font-weight: 600;
+  letter-spacing: -0.042em;
+  font-size: clamp(30px, 3.8vw, 52px);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  color: var(--ink-48);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.eyebrow-line {
+  width: 40px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.stats {
+  display: inline-flex;
+  margin: 16px auto 0;
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+  background: rgba(18, 18, 20, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.stats div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 16px;
+}
+.stats div + div {
+  border-left: 1px solid var(--glass-line);
+}
+.stats dt {
+  order: 2;
+  color: var(--ink-48);
+  font-size: 13px;
+}
+.stats dd {
+  margin: 0;
+  color: #f5f5f7;
+  font-size: 15px;
+  font-weight: 600;
+}
+.lead {
+  color: var(--ink-48);
+}
+/* „Arată încă 8”: butonul alb, singurul plin de pe ecran */
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 6px 0 14px;
+  border: 0;
+  border-radius: 980px;
+  background: #f5f5f7;
+  color: #0a0a0b;
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 120ms var(--ease), background 160ms;
+}
+.more:hover {
+  background: #ffffff;
+}
+.more:active {
+  transform: scale(0.97);
+}
+.more-count {
+  padding: 3px 8px;
+  border-radius: 980px;
+  background: rgba(0, 0, 0, 0.08);
+  color: #3a3a3c;
+  font-size: 12px;
+  font-weight: 500;
+}
+/* chips: contur subțire; cel ales e alb plin */
+.chip {
+  height: 34px;
+  padding: 0 14px;
+  background: rgba(18, 18, 20, 0.6);
+  color: var(--ink-80);
+  font-size: 13px;
+}
+.chip:hover {
+  color: #f5f5f7;
+  background: rgba(38, 38, 40, 0.75);
+}
+.chip.is-on {
+  color: #0a0a0b;
+}
+.chip-bg {
+  box-shadow: none;
+}
+/* etichetele mici: sans, nu mono, și nu sub 12 px */
+.pd-brand,
+.pd-hero-kind,
+.compat h2,
+.rail-title {
+  font-family: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.pd-brand {
+  color: var(--ink-48);
+}
+.pd-brand strong {
+  color: #f5f5f7;
+}
+.pd-hero-kind {
+  color: var(--ink-48);
+}
+.pd-hero-brand {
+  background: none;
+  color: #f5f5f7;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+.pd-name {
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.rail-mark {
+  font: 600 11px/1 var(--text);
+  letter-spacing: 0;
+}
+.rail-count,
+.pd-count {
+  font-family: var(--text);
+  font-size: 12px;
+}
+.rail-item.is-on .rail-mark {
+  background: #f5f5f7;
+  color: #0a0a0b;
+  box-shadow: none;
+}
+.rail-item.is-on .rail-count {
+  color: #f5f5f7;
+}
+.rail-bg {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 2px 0 0 #f5f5f7;
+}
+.search-brand {
+  color: #f5f5f7;
+}
+.stock.is-low,
+.stock.is-low .dot {
+  color: #f5f5f7;
+}
+.stock.is-low .dot {
+  background: #f5f5f7;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+}
+.fav.is-on,
+.fav-btn.is-on {
+  color: #f5f5f7;
+}
+kbd {
+  font-size: 11px;
+  color: var(--ink-48);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+/* colțuri de galerie pe panoul produsului */
+.pd-panel::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 14px;
+  height: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-right: 1px solid rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+}
+.hdr {
+  background: linear-gradient(to bottom, rgba(10, 10, 11, 0.9), rgba(10, 10, 11, 0.6));
+}
+.logo-mark {
+  border-color: #f5f5f7;
+  box-shadow: none;
+  background: linear-gradient(135deg, transparent 50%, #f5f5f7 50%);
 }

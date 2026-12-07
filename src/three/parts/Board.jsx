@@ -34,11 +34,12 @@ const THEMES = {
   },
 }
 
-export default function Board({ theme = 'strix' }) {
-  const t = THEMES[theme]
+export default function Board({ theme = 'strix', chip, title, socket }) {
+  const t = { ...THEMES[theme], ...(chip && { chip }), ...(title && { title }), ...(socket && { socket }) }
+  const sku = title ?? ''
   const pcbMat = useMemo(() => {
     const map = pcb({
-      key: `board:${theme}`,
+      key: `board:${theme}${sku}`,
       w: 1600,
       h: 2000,
       base: t.base,
@@ -54,10 +55,10 @@ export default function Board({ theme = 'strix' }) {
       ],
     })
     return new THREE.MeshStandardMaterial({ map, roughness: 0.5, metalness: 0.05 })
-  }, [theme, t])
+  }, [theme, sku]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const heatLabel = label({
-    key: `vrm:${theme}`,
+    key: `vrm:${theme}${sku}`,
     w: 512,
     h: 256,
     bg: t.heat,
@@ -73,9 +74,9 @@ export default function Board({ theme = 'strix' }) {
     },
     lines: [{ text: t.heatText, x: 0.5, y: 0.5, size: t.heatText.length > 5 ? 0.2 : 0.3, weight: 800, color: t.heatInk, align: 'center', track: 10 }],
   })
-  const vrmMat = M.map(`vrm:${theme}`, heatLabel, { metalness: t.heatMetal, roughness: 0.3 })
+  const vrmMat = M.map(`vrm:${theme}${sku}`, heatLabel, { metalness: t.heatMetal, roughness: 0.3 })
   const chipLabel = label({
-    key: `chip:${theme}`,
+    key: `chip:${theme}${sku}`,
     w: 512,
     h: 512,
     bg: t.chipBg,
@@ -84,7 +85,7 @@ export default function Board({ theme = 'strix' }) {
       { text: t.chip[1], x: 0.5, y: 0.6, size: 0.08, weight: 600, color: t.chipInk, align: 'center', track: 8 },
     ],
   })
-  const chipMat = M.map(`chip:${theme}`, chipLabel, { metalness: t.heatMetal * 0.85, roughness: 0.32 })
+  const chipMat = M.map(`chip:${theme}${sku}`, chipLabel, { metalness: t.heatMetal * 0.85, roughness: 0.32 })
   const heatSide = M.metal(t.heat, 0.32)
 
   const slotMat = M.plastic(t.slot, 0.4)

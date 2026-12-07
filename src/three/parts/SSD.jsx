@@ -61,11 +61,12 @@ const STICKERS = {
   },
 }
 
-export default function SSD({ label: kind = '980pro' }) {
+export default function SSD({ label: kind = '980pro', cap = '1TB' }) {
   const geo = useMemo(() => extrude(boardShape(), 0.8, 0.12, 2), [])
-  const st = STICKERS[kind]
+  const base = STICKERS[kind]
+  const st = { ...base, lines: base.lines.map((l) => (/^d+TB$/.test(l.text) ? { ...l, text: cap } : l)) }
   const sticker = label({
-    key: `ssd-label:${kind}`,
+    key: `ssd-label:${kind}:${cap}`,
     w: 2048,
     h: Math.round((2048 * 20) / 62),
     bg: st.bg,

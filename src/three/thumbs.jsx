@@ -11,10 +11,10 @@ import { PartModel, knownBounds, measure } from './parts'
 export function Studio() {
   return (
     <Environment resolution={256} frames={1} background={false}>
-      <Lightformer form="rect" intensity={2.4} color="#fff1e0" position={[0, 6, 3]} rotation-x={Math.PI / 2} scale={[12, 4, 1]} />
+      <Lightformer form="rect" intensity={2.4} color="#ffffff" position={[0, 6, 3]} rotation-x={Math.PI / 2} scale={[12, 4, 1]} />
       <Lightformer form="rect" intensity={1.6} color="#ffffff" position={[-6, 1, 3]} rotation-y={Math.PI / 2} scale={[8, 2, 1]} />
-      <Lightformer form="rect" intensity={1.2} color="#dfe8ff" position={[6, 0, 2]} rotation-y={-Math.PI / 2} scale={[8, 1.5, 1]} />
-      <Lightformer form="rect" intensity={0.8} color="#ffd2a8" position={[0, -3, 6]} scale={[10, 1, 1]} />
+      <Lightformer form="rect" intensity={1.2} color="#e8eefc" position={[6, 0, 2]} rotation-y={-Math.PI / 2} scale={[8, 1.5, 1]} />
+      <Lightformer form="rect" intensity={0.8} color="#f2f2f2" position={[0, -3, 6]} scale={[10, 1, 1]} />
       <Lightformer form="ring" intensity={1.4} color="#ffffff" position={[0, 2, 8]} scale={3} />
     </Environment>
   )
@@ -44,7 +44,22 @@ function Snap({ id, onDone }) {
   )
 }
 
-export async function renderThumbs(ids, onThumb) {
+// coada de miniaturi: Thumb cere doar ce apare pe ecran (coș, căutare, liste), nu tot catalogul
+const queue = []
+const asked = new Set()
+let running = false
+export function requestThumb(id, onThumb) {
+  if (asked.has(id)) return
+  asked.add(id)
+  queue.push(id)
+  if (!running) {
+    running = true
+    // după ce trece primul cadru al scenei mari, ca să nu concureze cu încărcarea
+    const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 400))
+    idle(() => drain(onThumb).finally(() => (running = false)))
+  }
+}
+async function drain(onThumb) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = SIZE
   const root = createRoot(canvas)
@@ -54,13 +69,14 @@ export async function renderThumbs(ids, onThumb) {
     dpr: 1,
     camera: { fov: 28, position: [0, 0, 6] },
   })
-  for (const id of ids) {
+  while (queue.length) {
+    const id = queue.shift()
     await new Promise((resolve) => {
       root.render(
         <>
           <Studio />
           <ambientLight intensity={0.35} />
-          <directionalLight position={[2, 5, 6]} intensity={1.6} color="#fff1e2" />
+          <directionalLight position={[2, 5, 6]} intensity={1.6} color="#ffffff" />
           <Snap
             key={id}
             id={id}

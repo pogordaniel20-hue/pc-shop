@@ -2,9 +2,9 @@
 // starea goală și bara de derulare a peretelui.
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { RotateCcw } from 'lucide-react'
+import { Plus, RotateCcw } from 'lucide-react'
 import { BRANDS, CATEGORIES, products } from '../data/products'
-import { useShop, useVisible } from '../store/useShop'
+import { PAGE, useMatches, useShop, useVisible } from '../store/useShop'
 import { EASE, fadeIn } from './ui'
 import { view } from '../three/layout'
 
@@ -20,11 +20,11 @@ function BrandRail() {
   const brand = useShop((s) => s.brand)
   const filter = useShop((s) => s.filter)
   const { setBrand, setFilter, setQuery } = useShop.getState()
-  const inCat = (b) => products.filter((p) => p.brand === b && (filter === "all" || p.cat === filter)).length
+  const inCat = (b) => products.filter((p) => p.brand === b && (filter === 'all' || p.cat === filter)).length
   const pick = (b) => {
-    setQuery("")
+    setQuery('')
     // dacă firma n-are nimic în categoria aleasă, arătăm toate piesele ei
-    if (b !== "all" && !inCat(b)) setFilter("all")
+    if (b !== 'all' && !inCat(b)) setFilter('all')
     setBrand(b)
     view.target = 0
   }
@@ -33,10 +33,10 @@ function BrandRail() {
       <p className="rail-title">Mărci</p>
       <ul>
         <li>
-          <button type="button" className={`rail-item${brand === "all" ? " is-on" : ""}`} aria-pressed={brand === "all"} onClick={() => pick("all")}>
+          <button type="button" className={`rail-item${brand === 'all' ? ' is-on' : ''}`} aria-pressed={brand === 'all'} onClick={() => pick('all')}>
             <span className="rail-mark" aria-hidden="true">∗</span>
             <span className="rail-name">Toate</span>
-            <span className="rail-count tabular">{filter === "all" ? products.length : products.filter((p) => p.cat === filter).length}</span>
+            <span className="rail-count tabular">{filter === 'all' ? products.length : products.filter((p) => p.cat === filter).length}</span>
           </button>
         </li>
         {BRANDS.map((b) => {
@@ -44,10 +44,10 @@ function BrandRail() {
           const on = brand === b
           return (
             <li key={b}>
-              <button type="button" className={`rail-item${on ? " is-on" : ""}${n ? "" : " is-dim"}`} aria-pressed={on} onClick={() => pick(b)}>
+              <button type="button" className={`rail-item${on ? ' is-on' : ''}${n ? '' : ' is-dim'}`} aria-pressed={on} onClick={() => pick(b)}>
                 {on && <motion.span layoutId="rail-bg" className="rail-bg" transition={{ duration: 0.22, ease: EASE }} />}
                 <span className="rail-mark" aria-hidden="true">
-                  {b.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}
+                  {b.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase()}
                 </span>
                 <span className="rail-name">{b}</span>
                 <span className="rail-count tabular">{n || products.filter((p) => p.brand === b).length}</span>
@@ -66,10 +66,12 @@ export function WallOverlay() {
   const sort = useShop((s) => s.sort)
   const query = useShop((s) => s.query)
   const onlyFav = useShop((s) => s.onlyFav)
-  const { setFilter, setBrand, setSort, resetFilters } = useShop.getState()
+  const { setFilter, setBrand, setSort, resetFilters, showMore } = useShop.getState()
   const list = useVisible()
-  const brands = new Set(list.map((p) => p.brand)).size
-  const units = list.reduce((n, p) => n + p.stock, 0)
+  const all = useMatches()
+  const brands = new Set(all.map((p) => p.brand)).size
+  const units = all.reduce((n, p) => n + p.stock, 0)
+  const left = all.length - list.length
   const filtered = filter !== 'all' || brand !== 'all' || query || onlyFav || sort !== 'featured'
   // mărcile care au produse în categoria aleasă
   const brandChoices = BRANDS.filter((b) => products.some((p) => p.brand === b && (filter === 'all' || p.cat === filter)))
@@ -77,11 +79,26 @@ export function WallOverlay() {
   return (
     <motion.section className="wall-ui" {...fadeIn}>
       <div className="wall-head">
-        <h1>{onlyFav ? 'Favoritele tale.' : query ? `„${query}”` : brand !== 'all' ? `Toate piesele ${brand}.` : 'Componente, văzute de aproape.'}</h1>
-        <p className="lead">
-          <span className="tabular">{list.length}</span> {list.length === 1 ? 'piesă' : 'piese'} de la <span className="tabular">{brands}</span>{' '}
-          {brands === 1 ? 'marcă' : 'mărci'}, <span className="tabular">{units}</span> bucăți în depozit. Modelate 3D după dimensiunile reale.
+        <p className="eyebrow">
+          <span>Showroom</span>
+          <span className="eyebrow-line" aria-hidden="true" />
+          <span>Modele 3D la scară reală</span>
         </p>
+        <h1>{onlyFav ? 'Favoritele tale' : query ? `„${query}”` : brand !== 'all' ? `Toate piesele ${brand}` : 'Componente, văzute de aproape'}</h1>
+        <dl className="stats">
+          <div>
+            <dt>piese</dt>
+            <dd className="tabular">{all.length}</dd>
+          </div>
+          <div>
+            <dt>{brands === 1 ? 'marcă' : 'mărci'}</dt>
+            <dd className="tabular">{brands}</dd>
+          </div>
+          <div>
+            <dt>bucăți în stoc</dt>
+            <dd className="tabular">{units}</dd>
+          </div>
+        </dl>
       </div>
 
       <AnimatePresence>
@@ -114,7 +131,7 @@ export function WallOverlay() {
           <label className="select">
             <span>Marcă</span>
             <select value={brandChoices.includes(brand) ? brand : 'all'} onChange={(e) => setBrand(e.target.value)}>
-              <option value="all">Toate mărcile</option>
+              <option value='all'>Toate mărcile</option>
               {brandChoices.map((b) => (
                 <option key={b} value={b}>
                   {b}
@@ -132,6 +149,15 @@ export function WallOverlay() {
               ))}
             </select>
           </label>
+          {left > 0 && (
+            <button type="button" className="more" onClick={showMore}>
+              <Plus size={14} strokeWidth={2} aria-hidden="true" />
+              Arată încă {Math.min(PAGE, left)}
+              <span className="more-count tabular">
+                {list.length} din {all.length}
+              </span>
+            </button>
+          )}
           {filtered && (
             <button type="button" className="reset" onClick={resetFilters}>
               <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" /> Resetează
@@ -139,8 +165,7 @@ export function WallOverlay() {
           )}
           <p className="foot-note">
             <span aria-hidden="true">
-              <kbd>/</kbd> caută · <kbd>←</kbd>
-              <kbd>→</kbd> alegi · rotița derulează
+              <kbd>/</kbd> caută
             </span>
           </p>
         </div>

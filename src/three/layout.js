@@ -9,7 +9,7 @@ export const NICHE_W = 2.72
 export const NICHE_H = 2.2
 export const NICHE_D = 1.6
 // banda de jos a nișei, unde e tipărit numele și prețul
-export const LABEL_H = 0.5
+export const LABEL_H = 0.6
 
 export const BUILD_ROOM_X = 90 // a doua cameră, vitrina de pachete
 export const BUNDLE_W = 4.8
@@ -23,7 +23,10 @@ export const reducedMotion =
 // câte coloane încap, după forma benzii libere dintre titlu și filtre
 export function wallCols(aspect, n) {
   const max = aspect >= 1.7 ? 5 : aspect >= 1.15 ? 4 : aspect >= 0.8 ? 3 : 2
-  return Math.max(1, Math.min(max, n))
+  const cols = Math.max(1, Math.min(max, n))
+  // rânduri pline când se poate: 8 piese stau 4 + 4, nu 5 + 3
+  if (cols > 2 && n % cols && n % (cols - 1) === 0) return cols - 1
+  return cols
 }
 
 // grila pentru lista vizibilă (după filtre și căutare); slots: id -> poziție

@@ -87,7 +87,7 @@ export function Bundles({ mode, selectedId }) {
   return (
     <group>
       <mesh geometry={front} position-x={BUILD_ROOM_X}>
-        <meshStandardMaterial color="#121110" roughness={0.9} metalness={0} />
+        <meshStandardMaterial color="#111112" roughness={0.9} metalness={0} />
       </mesh>
       {builds.map((b, i) => (
         <BundleNiche key={b.id} b={b} i={i} mode={mode} selectedId={selectedId} />

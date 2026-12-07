@@ -231,6 +231,318 @@ const catalog = [
     option: single('Culoare', 'Alb'),
     specs: [['Format', 'Mid tower, ATX'], ['Placă video', 'max 435 mm'], ['Panouri', 'sticlă față și lateral'], ['Ventilatoare', 'până la 10']],
   },
+
+  /* ---------- stoc extins: aceleași serii, alte modele (look = modelul 3D al seriei) ---------- */
+  // plăci video: răcirea e a seriei, pe muchie scrie modelul
+  {
+    id: 'rtx-5080-gamerock', cat: 'gpu', brand: 'Palit', stock: 7, look: ['gpu', { variant: 'gamerock', model: 'RTX 5080' }],
+    name: 'GeForce RTX 5080 GameRock', price: 24990,
+    line: 'Blackwell cu 16 GB GDDR7 și DLSS 4: 4K la peste 100 de cadre în majoritatea jocurilor.',
+    option: single('Memorie', '16 GB GDDR7'),
+    specs: [['Memorie', '16 GB GDDR7, 256 biți'], ['Nuclee CUDA', '10 752'], ['Consum', '360 W'], ['Alimentare', '1 × 12V-2×6, 16 pini']],
+  },
+  {
+    id: 'rtx-5070ti-gamerock', cat: 'gpu', brand: 'Palit', stock: 12, look: ['gpu', { variant: 'gamerock', model: 'RTX 5070 Ti' }],
+    name: 'GeForce RTX 5070 Ti GameRock', price: 17490,
+    line: 'Aceeași răcire mare ca la 5090, pe un cip care face 1440p fără efort.',
+    option: single('Memorie', '16 GB GDDR7'),
+    specs: [['Memorie', '16 GB GDDR7, 256 biți'], ['Nuclee CUDA', '8 960'], ['Consum', '300 W'], ['Lungime', '332 mm']],
+  },
+  {
+    id: 'rtx-4090-strix', cat: 'gpu', brand: 'ASUS', stock: 2, look: ['gpu', { variant: 'strix', model: 'RTX 4090' }],
+    name: 'ROG Strix GeForce RTX 4090 OC', price: 39990,
+    line: 'Cea mai rapidă placă Ada, cu 24 GB pentru randare, AI local și 4K fără compromis.',
+    option: single('Memorie', '24 GB GDDR6X'),
+    specs: [['Memorie', '24 GB GDDR6X, 384 biți'], ['Nuclee CUDA', '16 384'], ['Consum', '450 W'], ['Lungime', '357,6 mm']],
+  },
+  {
+    id: 'rtx-4070tis-strix', cat: 'gpu', brand: 'ASUS', stock: 8, look: ['gpu', { variant: 'strix', model: 'RTX 4070 Ti SUPER' }],
+    name: 'ROG Strix GeForce RTX 4070 Ti SUPER OC', price: 18990,
+    line: 'Răcirea Strix de 3,5 sloturi pe un 4070 Ti SUPER: aproape nu se aude sub sarcină.',
+    option: single('Memorie', '16 GB GDDR6X'),
+    specs: [['Memorie', '16 GB GDDR6X, 256 biți'], ['Nuclee CUDA', '8 448'], ['Consum', '285 W'], ['Lungime', '357,6 mm']],
+  },
+  {
+    id: 'rtx-4080s-gamingx', cat: 'gpu', brand: 'MSI', stock: 6, look: ['gpu', { variant: 'gamingx', model: 'RTX 4080 SUPER' }],
+    name: 'GeForce RTX 4080 SUPER Gaming X Trio', price: 22990,
+    line: 'Ventilatoare TORX 5.0 și backplate metalic: 4K cu ray tracing, la un preț sub Strix.',
+    option: single('Memorie', '16 GB GDDR6X'),
+    specs: [['Memorie', '16 GB GDDR6X, 256 biți'], ['Nuclee CUDA', '10 240'], ['Consum', '320 W'], ['Lungime', '337 mm']],
+  },
+  {
+    id: 'rtx-4060ti-gamingx', cat: 'gpu', brand: 'MSI', stock: 19, look: ['gpu', { variant: 'gamingx', model: 'RTX 4060 Ti' }],
+    name: 'GeForce RTX 4060 Ti Gaming X Trio 8G', price: 8990,
+    line: 'Placă pentru 1080p și 1440p cu DLSS 3, rece și silențioasă datorită celor trei ventilatoare.',
+    option: single('Memorie', '8 GB GDDR6'),
+    specs: [['Memorie', '8 GB GDDR6, 128 biți'], ['Nuclee CUDA', '4 352'], ['Consum', '165 W'], ['Alimentare', '1 × 8 pini']],
+  },
+  {
+    id: 'rx-7900xt-nitro', cat: 'gpu', brand: 'Sapphire', stock: 9, look: ['gpu', { variant: 'nitro', model: 'RX 7900 XT' }],
+    name: 'NITRO+ Radeon RX 7900 XT Vapor-X', price: 15990,
+    line: '20 GB de memorie și cameră de vapori: 4K în jocuri rasterizate la un preț bun.',
+    option: single('Memorie', '20 GB GDDR6'),
+    specs: [['Memorie', '20 GB GDDR6, 320 biți'], ['Procesoare stream', '5 376'], ['Alimentare', '3 × 8 pini'], ['Lungime', '320 mm']],
+  },
+  {
+    id: 'rx-7800xt-nitro', cat: 'gpu', brand: 'Sapphire', stock: 15, look: ['gpu', { variant: 'nitro', model: 'RX 7800 XT' }],
+    name: 'NITRO+ Radeon RX 7800 XT', price: 10990,
+    line: 'Placa de 1440p cu 16 GB: destulă memorie pentru texturile jocurilor din anii următori.',
+    option: single('Memorie', '16 GB GDDR6'),
+    specs: [['Memorie', '16 GB GDDR6, 256 biți'], ['Procesoare stream', '3 840'], ['Alimentare', '2 × 8 pini'], ['Lungime', '320 mm']],
+  },
+  {
+    id: 'rtx-4070tis-aero', cat: 'gpu', brand: 'Gigabyte', stock: 10, look: ['gpu', { variant: 'aero', model: 'RTX 4070 Ti SUPER' }],
+    name: 'GeForce RTX 4070 Ti SUPER AERO OC', price: 16990,
+    line: 'Varianta albă și mai puternică a seriei AERO, pentru un build complet alb.',
+    option: single('Memorie', '16 GB GDDR6X'),
+    specs: [['Memorie', '16 GB GDDR6X, 256 biți'], ['Nuclee CUDA', '8 448'], ['Consum', '285 W'], ['Lungime', '300 mm']],
+  },
+  {
+    id: 'rtx-4060ti-aero', cat: 'gpu', brand: 'Gigabyte', stock: 23, look: ['gpu', { variant: 'aero', model: 'RTX 4060 Ti' }],
+    name: 'GeForce RTX 4060 Ti AERO OC 16G', price: 9990,
+    line: 'Albă, scurtă și cu 16 GB: încape în carcase mici și ține jocurile noi la 1080p.',
+    option: single('Memorie', '16 GB GDDR6'),
+    specs: [['Memorie', '16 GB GDDR6, 128 biți'], ['Nuclee CUDA', '4 352'], ['Consum', '165 W'], ['Lungime', '300 mm']],
+  },
+
+  // procesoare: aceeași capsulă, altă gravură
+  {
+    id: 'ryzen-9-7950x3d', cat: 'cpu', brand: 'AMD', stock: 5, fits: ['AM5'],
+    look: ['cpu', { variant: 'am5', tag: '7950x3d', lines: ['AMD', 'RYZEN 9', '7950X3D'], small: ['100-000000908', 'Diffused in Taiwan', 'Made in China', '9HC2214P30091'] }],
+    name: 'Ryzen 9 7950X3D', price: 11490,
+    line: 'Șaisprezece nuclee și 3D V-Cache: la fel de bun în jocuri ca la randare.',
+    option: single('Variantă', 'Box, fără cooler'),
+    specs: [['Nuclee / fire', '16 / 32'], ['Frecvență', 'până la 5,7 GHz'], ['Cache L3', '128 MB'], ['Socket', 'AM5'], ['TDP', '120 W']],
+  },
+  {
+    id: 'ryzen-7-9700x', cat: 'cpu', brand: 'AMD', stock: 16, fits: ['AM5'],
+    look: ['cpu', { variant: 'am5', tag: '9700x', lines: ['AMD', 'RYZEN 7', '9700X'], small: ['100-000001404', 'Diffused in Taiwan', 'Made in Malaysia', '9MC1462X20017'] }],
+    name: 'Ryzen 7 9700X', price: 6290,
+    line: 'Opt nuclee Zen 5 la doar 65 W: rapid, rece și ușor de răcit cu un cooler simplu.',
+    option: single('Variantă', 'Box, fără cooler'),
+    specs: [['Nuclee / fire', '8 / 16'], ['Frecvență', 'până la 5,5 GHz'], ['Cache L3', '32 MB'], ['Socket', 'AM5'], ['TDP', '65 W']],
+  },
+  {
+    id: 'ryzen-5-9600x', cat: 'cpu', brand: 'AMD', stock: 25, fits: ['AM5'],
+    look: ['cpu', { variant: 'am5', tag: '9600x', lines: ['AMD', 'RYZEN 5', '9600X'], small: ['100-000001405', 'Diffused in Taiwan', 'Made in Malaysia', '9MC1503X20052'] }],
+    name: 'Ryzen 5 9600X', price: 4490,
+    line: 'Șase nuclee Zen 5, punctul de intrare pe AM5 pentru un PC de jocuri.',
+    option: single('Variantă', 'Box, fără cooler'),
+    specs: [['Nuclee / fire', '6 / 12'], ['Frecvență', 'până la 5,4 GHz'], ['Cache L3', '32 MB'], ['Socket', 'AM5'], ['TDP', '65 W']],
+  },
+  {
+    id: 'ryzen-5-7600x', cat: 'cpu', brand: 'AMD', stock: 31, fits: ['AM5'],
+    look: ['cpu', { variant: 'am5', tag: '7600x', lines: ['AMD', 'RYZEN 5', '7600X'], small: ['100-000000593', 'Diffused in Taiwan', 'Made in Malaysia', '9JB4011S20113'] }],
+    name: 'Ryzen 5 7600X', price: 3490,
+    line: 'Cel mai ieftin drum spre DDR5 și PCIe 5.0, cu destulă putere pentru jocuri la 1440p.',
+    option: single('Variantă', 'Box, fără cooler'),
+    specs: [['Nuclee / fire', '6 / 12'], ['Frecvență', 'până la 5,3 GHz'], ['Cache L3', '32 MB'], ['Socket', 'AM5'], ['TDP', '105 W']],
+  },
+  {
+    id: 'core-i9-14900k', cat: 'cpu', brand: 'Intel', stock: 6, fits: ['LGA1700'],
+    look: ['cpu', { variant: 'lga1700', tag: '14900k', lines: ['intel', 'CORE i9', '14900K'], small: ['SRN48 3.20GHZ', 'X337L208', 'Malaysia', '© 22'] }],
+    name: 'Core i9-14900K', price: 9890,
+    line: 'Varianta cu grafică integrată a lui 14900KF: aceleași 24 de nuclee, plus Quick Sync pentru video.',
+    option: single('Variantă', 'Box, fără cooler'),
+    specs: [['Nuclee', '24 (8 P + 16 E)'], ['Fire', '32'], ['Frecvență', 'până la 6,0 GHz'], ['Grafică', 'Intel UHD 770'], ['Socket', 'LGA 1700']],
+  },
+  {
+    id: 'core-i7-14700k', cat: 'cpu', brand: 'Intel', stock: 14, fits: ['LGA1700'],
+    look: ['cpu', { variant: 'lga1700', tag: '14700k', lines: ['intel', 'CORE i7', '14700K'], small: ['SRN3X 3.40GHZ', 'X338K117', 'Malaysia', '© 22'] }],
+    name: 'Core i7-14700K', price: 7190,
+    line: 'Douăzeci de nuclee deblocate: aproape un i9 la preț de i7, pentru jocuri și streaming.',
+    option: single('Variantă', 'Box, fără cooler'),
+    specs: [['Nuclee', '20 (8 P + 12 E)'], ['Fire', '28'], ['Frecvență', 'până la 5,6 GHz'], ['Grafică', 'Intel UHD 770'], ['Socket', 'LGA 1700']],
+  },
+  {
+    id: 'core-i5-14400f', cat: 'cpu', brand: 'Intel', stock: 38, fits: ['LGA1700'],
+    look: ['cpu', { variant: 'lga1700', tag: '14400f', lines: ['intel', 'CORE i5', '14400F'], small: ['SRN3R 2.50GHZ', 'X340M052', 'Malaysia', '© 22'] }],
+    name: 'Core i5-14400F', price: 2990,
+    line: 'Zece nuclee la un preț mic: inima unui PC de jocuri accesibil, cu placă video separată.',
+    option: single('Variantă', 'Box, cu cooler'),
+    specs: [['Nuclee', '10 (6 P + 4 E)'], ['Fire', '16'], ['Frecvență', 'până la 4,7 GHz'], ['Socket', 'LGA 1700'], ['TDP', '65 W']],
+  },
+  {
+    id: 'threadripper-7980x', cat: 'cpu', brand: 'AMD', stock: 1, fits: ['sTR5'],
+    look: ['cpu', { variant: 'tr5', tag: '7980x', lines: ['AMD', 'RYZEN', 'THREADRIPPER', '7980X'], small: ['100-000000885', 'Diffused in Taiwan', 'Made in Malaysia', '9KA3188P50021'] }],
+    name: 'Ryzen Threadripper 7980X', price: 84990,
+    line: 'Șaizeci și patru de nuclee: cel mai mare procesor de desktop, pentru ferme de randare.',
+    option: single('Variantă', 'Box, fără cooler'),
+    specs: [['Nuclee / fire', '64 / 128'], ['Frecvență', 'până la 5,1 GHz'], ['Cache L3', '256 MB'], ['Socket', 'sTR5'], ['TDP', '350 W']],
+  },
+
+  // plăci de bază: același design de serie, alt chipset
+  {
+    id: 'rog-strix-z790-a', cat: 'board', brand: 'ASUS', stock: 9, fits: ['LGA1700', 'DDR5'],
+    look: ['board', { theme: 'strix', chip: ['STRIX', 'Z790'], title: 'ROG STRIX Z790-A GAMING WIFI II' }],
+    name: 'ROG Strix Z790-A Gaming WiFi II', price: 5890,
+    line: 'Urmașa albă a Z690-A, gata pentru Core 14 din cutie, cu Wi-Fi 7.',
+    option: single('Format', 'ATX'),
+    specs: [['Socket', 'LGA 1700'], ['Chipset', 'Intel Z790'], ['Memorie', '4 × DDR5, max 192 GB'], ['Rețea', 'Wi-Fi 7, 2,5 GbE']],
+  },
+  {
+    id: 'mag-x670e-tomahawk', cat: 'board', brand: 'MSI', stock: 7, fits: ['AM5', 'DDR5'],
+    look: ['board', { theme: 'tomahawk', chip: ['MAG', 'X670E'], title: 'MAG X670E TOMAHAWK WIFI' }],
+    name: 'MAG X670E TOMAHAWK WIFI', price: 5290,
+    line: 'Tomahawk cu PCIe 5.0 pe placa video și pe SSD: pregătită pentru Ryzen 9000.',
+    option: single('Format', 'ATX'),
+    specs: [['Socket', 'AM5'], ['Chipset', 'AMD X670E'], ['Memorie', '4 × DDR5'], ['Rețea', 'Wi-Fi 6E, 2,5 GbE']],
+  },
+  {
+    id: 'mag-z790-tomahawk', cat: 'board', brand: 'MSI', stock: 11, fits: ['LGA1700', 'DDR5'],
+    look: ['board', { theme: 'tomahawk', chip: ['MAG', 'Z790'], title: 'MAG Z790 TOMAHAWK WIFI', socket: 'lga' }],
+    name: 'MAG Z790 TOMAHAWK WIFI', price: 4790,
+    line: 'Varianta Intel a Tomahawk-ului: VRM puternic pentru un i9, fără să coste cât o placă de top.',
+    option: single('Format', 'ATX'),
+    specs: [['Socket', 'LGA 1700'], ['Chipset', 'Intel Z790'], ['Memorie', '4 × DDR5'], ['Rețea', 'Wi-Fi 6E, 2,5 GbE']],
+  },
+  {
+    id: 'x870e-aorus-master', cat: 'board', brand: 'Gigabyte', stock: 3, fits: ['AM5', 'DDR5'],
+    look: ['board', { theme: 'aorus', chip: ['AORUS', 'X870E'], title: 'X870E AORUS MASTER' }],
+    name: 'X870E AORUS MASTER', price: 9990,
+    line: 'Noua generație AORUS pentru Ryzen 9000: USB4, Wi-Fi 7 și patru sloturi M.2.',
+    option: single('Format', 'E-ATX'),
+    specs: [['Socket', 'AM5'], ['Chipset', 'AMD X870E'], ['Memorie', '4 × DDR5'], ['Rețea', 'Wi-Fi 7, 5 GbE']],
+  },
+  {
+    id: 'z790-aorus-master', cat: 'board', brand: 'Gigabyte', stock: 4, fits: ['LGA1700', 'DDR5'],
+    look: ['board', { theme: 'aorus', chip: ['AORUS', 'Z790'], title: 'Z790 AORUS MASTER', socket: 'lga' }],
+    name: 'Z790 AORUS MASTER', price: 9490,
+    line: 'Placă de top pentru Intel, cu 10 GbE și radiatoare mari pe tot VRM-ul.',
+    option: single('Format', 'E-ATX'),
+    specs: [['Socket', 'LGA 1700'], ['Chipset', 'Intel Z790'], ['Memorie', '4 × DDR5'], ['Rețea', 'Wi-Fi 6E, 10 GbE']],
+  },
+
+  // memorie: modulele arată la fel la orice capacitate
+  {
+    id: 'vengeance-rgb-64', cat: 'ram', brand: 'Corsair', stock: 12, fits: ['DDR5'], look: ['ram', { kit: 'vengeance' }],
+    name: 'Vengeance RGB DDR5-6400, alb, 64 GB', price: 4690,
+    line: 'Kit mare pentru montaj video și mașini virtuale, cu aceleași module albe cu lumină.',
+    option: single('Kit', '2 × 32 GB'),
+    specs: [['Tip', 'DDR5 UDIMM'], ['Frecvență', '6 400 MT/s'], ['Latență', 'CL32'], ['Profil', 'Intel XMP 3.0']],
+  },
+  {
+    id: 'trident-z5-rgb-7200', cat: 'ram', brand: 'G.Skill', stock: 8, fits: ['DDR5'], look: ['ram', { kit: 'trident' }],
+    name: 'Trident Z5 RGB DDR5-7200', price: 3690,
+    line: 'Module selectate pentru frecvențe mari, pentru plăci Z790 și procesoare Intel deblocate.',
+    option: { label: 'Kit', values: [{ v: '2 × 16 GB', d: 0 }, { v: '2 × 24 GB', d: 990 }] },
+    specs: [['Tip', 'DDR5 UDIMM'], ['Frecvență', '7 200 MT/s'], ['Latență', 'CL34'], ['Profil', 'Intel XMP 3.0']],
+  },
+  {
+    id: 'trident-z5-rgb-96', cat: 'ram', brand: 'G.Skill', stock: 5, fits: ['DDR5'], look: ['ram', { kit: 'trident' }],
+    name: 'Trident Z5 RGB DDR5-6400, 96 GB', price: 6490,
+    line: 'Două module de 48 GB: multă memorie fără să ocupi toate cele patru sloturi.',
+    option: single('Kit', '2 × 48 GB'),
+    specs: [['Tip', 'DDR5 UDIMM'], ['Frecvență', '6 400 MT/s'], ['Latență', 'CL32'], ['Profil', 'Intel XMP 3.0']],
+  },
+  {
+    id: 'fury-beast-5600', cat: 'ram', brand: 'Kingston', stock: 44, fits: ['DDR5'], look: ['ram', { kit: 'fury' }],
+    name: 'FURY Beast DDR5-5600, negru', price: 1390,
+    line: 'Memoria simplă și ieftină pentru un PC nou, cu profil XMP și EXPO pe același modul.',
+    option: { label: 'Kit', values: [{ v: '2 × 8 GB', d: 0 }, { v: '2 × 16 GB', d: 490 }] },
+    specs: [['Tip', 'DDR5 UDIMM'], ['Frecvență', '5 600 MT/s'], ['Latență', 'CL36'], ['Profil', 'XMP 3.0 și EXPO']],
+  },
+  {
+    id: 'fury-beast-64', cat: 'ram', brand: 'Kingston', stock: 18, fits: ['DDR5'], look: ['ram', { kit: 'fury' }],
+    name: 'FURY Beast DDR5-6000, 64 GB', price: 3390,
+    line: 'Module joase de 32 GB, pentru stații de lucru pe Ryzen care nu vor RGB.',
+    option: single('Kit', '2 × 32 GB'),
+    specs: [['Tip', 'DDR5 UDIMM'], ['Frecvență', '6 000 MT/s'], ['Latență', 'CL36'], ['Profil', 'AMD EXPO']],
+  },
+
+  // stocare: capacitatea se vede pe etichetă
+  {
+    id: 'samsung-980-pro-2tb', cat: 'storage', brand: 'Samsung', stock: 11, look: ['ssd', { label: '980pro', cap: '2TB' }],
+    name: '980 PRO NVMe, 2 TB', price: 2990,
+    line: 'Doi terabytes la 7 000 MB/s: loc pentru o bibliotecă întreagă de jocuri.',
+    option: single('Capacitate', '2 TB'),
+    specs: [['Citire', '7 000 MB/s'], ['Scriere', '5 100 MB/s'], ['Interfață', 'PCIe 4.0 ×4, NVMe'], ['Format', 'M.2 2280']],
+  },
+  {
+    id: 'samsung-980-pro-500', cat: 'storage', brand: 'Samsung', stock: 27, look: ['ssd', { label: '980pro', cap: '500GB' }],
+    name: '980 PRO NVMe, 500 GB', price: 1090,
+    line: 'Disc de sistem rapid: Windows pornește în câteva secunde.',
+    option: single('Capacitate', '500 GB'),
+    specs: [['Citire', '6 900 MB/s'], ['Scriere', '5 000 MB/s'], ['Interfață', 'PCIe 4.0 ×4, NVMe'], ['Format', 'M.2 2280']],
+  },
+  {
+    id: 'wd-black-sn850x-2tb', cat: 'storage', brand: 'WD', stock: 14, look: ['ssd', { label: 'sn850x', cap: '2TB' }],
+    name: 'WD_BLACK SN850X, 2 TB', price: 3190,
+    line: 'Varianta de 2 TB a SSD-ului de jocuri, cu Game Mode 2.0 pentru încărcări rapide.',
+    option: single('Capacitate', '2 TB'),
+    specs: [['Citire', '7 300 MB/s'], ['Scriere', '6 600 MB/s'], ['Interfață', 'PCIe 4.0 ×4, NVMe'], ['Format', 'M.2 2280']],
+  },
+  {
+    id: 'wd-black-sn850x-4tb', cat: 'storage', brand: 'WD', stock: 6, look: ['ssd', { label: 'sn850x', cap: '4TB' }],
+    name: 'WD_BLACK SN850X, 4 TB', price: 5990,
+    line: 'Patru terabytes într-un singur slot M.2: pentru video 4K și biblioteci mari.',
+    option: single('Capacitate', '4 TB'),
+    specs: [['Citire', '7 300 MB/s'], ['Scriere', '6 600 MB/s'], ['Interfață', 'PCIe 4.0 ×4, NVMe'], ['Format', 'M.2 2280']],
+  },
+  {
+    id: 'crucial-t700-2tb', cat: 'storage', brand: 'Crucial', stock: 5, look: ['ssd', { label: 't700', cap: '2TB' }],
+    name: 'T700 PCIe 5.0, 2 TB', price: 5190,
+    line: 'Peste 12 GB/s la citire: cel mai rapid SSD pe care îl poți monta azi.',
+    option: single('Capacitate', '2 TB'),
+    specs: [['Citire', '12 400 MB/s'], ['Scriere', '11 800 MB/s'], ['Interfață', 'PCIe 5.0 ×4, NVMe'], ['Format', 'M.2 2280']],
+  },
+  {
+    id: 'crucial-t700-4tb', cat: 'storage', brand: 'Crucial', stock: 2, look: ['ssd', { label: 't700', cap: '4TB' }],
+    name: 'T700 PCIe 5.0, 4 TB', price: 9490,
+    line: 'Viteză Gen5 și capacitate mare, pentru proiecte video care nu încap nicăieri altundeva.',
+    option: single('Capacitate', '4 TB'),
+    specs: [['Citire', '12 400 MB/s'], ['Scriere', '11 800 MB/s'], ['Interfață', 'PCIe 5.0 ×4, NVMe'], ['Format', 'M.2 2280']],
+  },
+
+  // surse: aceeași carcasă, altă putere pe etichetă
+  {
+    id: 'straight-power-12-1000', cat: 'power', brand: 'be quiet!', stock: 10,
+    look: ['psu', { theme: 'sp12', rating: '1000W  ·  80 PLUS PLATINUM  ·  ATX 3.0' }],
+    name: 'Straight Power 12, 1000 W', price: 3790,
+    line: 'Platinum, silențioasă și cu 12VHPWR nativ: potrivită pentru un RTX 4080 sau 5080.',
+    option: single('Putere', '1 000 W'),
+    specs: [['Eficiență', '80 PLUS Platinum'], ['Standard', 'ATX 3.0, 12VHPWR'], ['Cabluri', 'complet modulare'], ['Garanție', '10 ani']],
+  },
+  {
+    id: 'straight-power-12-850', cat: 'power', brand: 'be quiet!', stock: 15,
+    look: ['psu', { theme: 'sp12', rating: '850W  ·  80 PLUS PLATINUM  ·  ATX 3.0' }],
+    name: 'Straight Power 12, 850 W', price: 3190,
+    line: '850 W Platinum pentru un PC de jocuri care trebuie să fie mai ales liniștit.',
+    option: single('Putere', '850 W'),
+    specs: [['Eficiență', '80 PLUS Platinum'], ['Standard', 'ATX 3.0, 12VHPWR'], ['Cabluri', 'complet modulare'], ['Garanție', '10 ani']],
+  },
+  {
+    id: 'corsair-rm850x', cat: 'power', brand: 'Corsair', stock: 26,
+    look: ['psu', { theme: 'rm1000x', name: 'RM850x', rating: '850W  ·  80 PLUS GOLD  ·  ATX 3.1' }],
+    name: 'RM850x, 850 W', price: 2590,
+    line: 'Cea mai vândută sursă din gamă: Gold, modulară, cu ventilatorul oprit la sarcină mică.',
+    option: single('Putere', '850 W'),
+    specs: [['Eficiență', '80 PLUS Gold'], ['Standard', 'ATX 3.1, 12V-2×6'], ['Cabluri', 'complet modulare'], ['Garanție', '10 ani']],
+  },
+  {
+    id: 'corsair-rm750x', cat: 'power', brand: 'Corsair', stock: 20,
+    look: ['psu', { theme: 'rm1000x', name: 'RM750x', rating: '750W  ·  80 PLUS GOLD  ·  ATX 3.1' }],
+    name: 'RM750x, 750 W', price: 2190,
+    line: 'Destul pentru un RTX 4070 și un Ryzen 7, cu aceeași calitate ca modelele mari.',
+    option: single('Putere', '750 W'),
+    specs: [['Eficiență', '80 PLUS Gold'], ['Standard', 'ATX 3.1, 12V-2×6'], ['Cabluri', 'complet modulare'], ['Garanție', '10 ani']],
+  },
+  {
+    id: 'seasonic-focus-gx1000', cat: 'power', brand: 'Seasonic', stock: 9,
+    look: ['psu', { theme: 'focus', name: 'FOCUS GX-1000', rating: '1000W  ·  80 PLUS GOLD  ·  ATX 3.0' }],
+    name: 'FOCUS GX-1000, 1000 W', price: 2990,
+    line: 'O mie de wați de la Seasonic, pentru plăci video mari și upgrade-uri viitoare.',
+    option: single('Putere', '1 000 W'),
+    specs: [['Eficiență', '80 PLUS Gold'], ['Standard', 'ATX 3.0, 12VHPWR'], ['Cabluri', 'complet modulare'], ['Garanție', '10 ani']],
+  },
+  {
+    id: 'seasonic-focus-gx750', cat: 'power', brand: 'Seasonic', stock: 22,
+    look: ['psu', { theme: 'focus', name: 'FOCUS GX-750', rating: '750W  ·  80 PLUS GOLD  ·  ATX 3.0' }],
+    name: 'FOCUS GX-750, 750 W', price: 1890,
+    line: 'Sursa sigură pentru un PC de mijloc, cu zece ani de garanție.',
+    option: single('Putere', '750 W'),
+    specs: [['Eficiență', '80 PLUS Gold'], ['Standard', 'ATX 3.0, 12VHPWR'], ['Cabluri', 'complet modulare'], ['Garanție', '10 ani']],
+  },
 ]
 
 const CODE = { gpu: 'GPU', cpu: 'CPU', board: 'MB', ram: 'RAM', storage: 'SSD', cooling: 'COOL', power: 'PSU', case: 'CASE' }
@@ -241,6 +553,8 @@ export const products = catalog.map((p, i) => {
   return {
     ...p,
     order: i,
+    // „Recomandate”: câte una din fiecare categorie pe rând, deci primele 8 sunt 8 tipuri diferite
+    rank: (seen[p.cat] - 1) * 100 + CATEGORIES.findIndex((c) => c.id === p.cat),
     code: `${CODE[p.cat]} ${String(seen[p.cat]).padStart(2, '0')}`,
     fits: p.fits ?? [],
     photo: photos[p.id] ? `/img/products/${p.id}.webp` : null,
@@ -271,7 +585,8 @@ export function visibleProducts({ filter = 'all', brand = 'all', query = '', sor
   const list = products.filter(
     (p) => (filter === 'all' || p.cat === filter) && (brand === 'all' || p.brand === brand) && (!onlyFav || favorites.includes(p.id)) && matches(p, query),
   )
-  if (sort === 'price-asc') list.sort((a, b) => a.price - b.price)
+  if (sort === 'featured') list.sort((a, b) => a.rank - b.rank)
+  else if (sort === 'price-asc') list.sort((a, b) => a.price - b.price)
   else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price)
   else if (sort === 'stock') list.sort((a, b) => b.stock - a.stock)
   return list

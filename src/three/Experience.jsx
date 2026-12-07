@@ -11,8 +11,8 @@ import { Wall } from './Wall'
 import { Bundles } from './Bundles'
 
 import { BUILD_ROOM_X, BUNDLE_H, BUNDLE_W, FOV, NICHE_H, NICHE_W, ROW_H, bundleArea, bundlePos, drag, reducedMotion, view, wallLayout } from './layout'
-import { bySlug, products } from '../data/products'
-import { Studio, renderThumbs } from './thumbs'
+import { bySlug } from '../data/products'
+import { Studio } from './thumbs'
 import { useShop, useVisible } from '../store/useShop'
 import { useFontsReady } from './parts'
 import { parseRoute } from '../route'
@@ -268,36 +268,22 @@ function Scene() {
   }, [visible, route.mode, route.id])
   const layout = useMemo(() => wallLayout(freeAspect, list), [freeAspect, list])
   const fonts = useFontsReady()
-  // miniaturile 3D pentru coș și căutare: după ce scena s-a aprins, în fundal
-  useEffect(() => {
-    if (!fonts) return
-    let alive = true
-    const t = setTimeout(() => {
-      const set = useShop.getState().setThumb
-      renderThumbs(
-        products.map((p) => p.id),
-        (id, url) => alive && set(id, url),
-      ).catch(() => {})
-    }, 1800)
-    return () => {
-      alive = false
-      clearTimeout(t)
-    }
-  }, [fonts])
+  // camera de pachete se montează doar când mergi acolo: pe perete randăm doar cele 8 nișe
+  const rooms = route.mode === 'builds' || route.mode === 'build'
 
   return (
     <>
-      <color attach="background" args={['#0a0908']} />
+      <color attach="background" args={['#0a0a0a']} />
       <Studio />
       <ambientLight intensity={0.25} />
       {/* spotul cald de sus și o lumină rece de contur, ca într-o vitrină */}
-      <directionalLight position={[1.5, 7, 6]} intensity={1.6} color="#ffe6cc" />
+      <directionalLight position={[1.5, 7, 6]} intensity={1.6} color="#ffffff" />
       <directionalLight position={[-5, 2, -2]} intensity={0.7} color="#cfe0ff" />
 
       {fonts && (
         <>
           <Wall layout={layout} selectedId={route.mode === 'product' ? route.id : null} interactive={route.mode === 'wall' || route.mode === 'product'} />
-          <Bundles mode={route.mode} selectedId={route.mode === 'build' ? route.id : null} />
+          {rooms && <Bundles mode={route.mode} selectedId={route.mode === 'build' ? route.id : null} />}
         </>
       )}
       <DragControls active={route.mode === 'product' && route.index >= 0} id={route.id} />
@@ -317,7 +303,7 @@ export function Experience() {
   return (
     <Canvas
       className="stage"
-      dpr={[1, 1.75]}
+      dpr={[1, 1.5]}
       gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
       style={{ touchAction: 'pan-y' }}
       camera={{ fov: FOV, near: 0.1, far: 120, position: [0, 0, 20] }}

@@ -104,8 +104,9 @@ function useShroud(v, centers, key) {
   }, [v, centers, key])
 }
 
-export default function GPU({ variant = 'gamerock' }) {
-  const v = V[variant]
+export default function GPU({ variant = 'gamerock', model }) {
+  // aceeași răcire pe toată seria; se schimbă doar modelul scris pe muchie
+  const v = useMemo(() => ({ ...V[variant], ...(model && { model }) }), [variant, model])
   const { L, H, T } = v
   const centers = useMemo(() => {
     const gap = (L - 24 - v.fans * v.fanD) / (v.fans + 1)
@@ -125,7 +126,7 @@ export default function GPU({ variant = 'gamerock' }) {
   const hub = fanHub(variant, v.hub, v.hubBg, v.hubFg)
 
   const topLabel = label({
-    key: `gpu-top:${variant}`,
+    key: `gpu-top:${variant}:${v.model}`,
     w: 1024,
     h: 256,
     bg: v.side,
@@ -134,7 +135,7 @@ export default function GPU({ variant = 'gamerock' }) {
       { text: v.title, x: 0.96, y: 0.5, size: 0.28, weight: 800, color: v.logo ?? v.accent, align: 'right', track: 6 },
     ],
   })
-  const topMat = M.map(`gpu-top:${variant}`, topLabel, { roughness: 0.45 })
+  const topMat = M.map(`gpu-top:${variant}:${v.model}`, topLabel, { roughness: 0.45 })
 
   const backLabel = label({
     key: `gpu-back:${variant}`,

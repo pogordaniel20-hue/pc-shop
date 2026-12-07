@@ -11,6 +11,7 @@ import Cooler from './Cooler'
 import AIO from './AIO'
 import PSU from './PSU'
 import Case from './Case'
+import { bySlug } from '../../data/products'
 
 const MODELS = {
   'rtx-5090-gamerock': [GPU, { variant: 'gamerock' }],
@@ -43,8 +44,16 @@ const MODELS = {
   'nzxt-h9-flow': [Case, { theme: 'h9' }],
 }
 
+// piesele din stocul extins își spun seria în catalog (look = [tip, parametri])
+const KINDS = { gpu: GPU, cpu: CPU, ram: RAM, ssd: SSD, board: Board, cooler: Cooler, aio: AIO, psu: PSU, case: Case }
+const modelOf = (id) => {
+  if (MODELS[id]) return MODELS[id]
+  const look = bySlug(id)?.look
+  return look && KINDS[look[0]] ? [KINDS[look[0]], look[1]] : null
+}
+
 export function PartModel({ id }) {
-  const m = MODELS[id]
+  const m = modelOf(id)
   if (!m) return null
   const [C, props] = m
   return <C {...props} />
