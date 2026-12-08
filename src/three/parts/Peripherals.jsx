@@ -7,7 +7,8 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three-stdlib'
 import { FONT, M, label, planarUV, roundRect } from './kit'
-import { Box } from './bits'
+import { Box, Boxes } from './bits'
+import { appleLogo } from './Phone'
 import { desktopScreen, glassBlack } from './screens'
 
 /* ---------- mouse ---------- */
@@ -322,12 +323,14 @@ export function Keyboard({ theme = 'keychron' }) {
 
 /* ---------- monitor ---------- */
 
+// monitoare: rame subțiri pe trei laturi și bărbie, spatele cu carcasa electronicii, grile,
+// porturi și accentele fiecărui model (inelul roșu LG, ochiul ROG, logo Apple), picioare reale
 const SCREENS = {
-  ultragear: { W: 614, H: 368, bezel: 7, chin: 12, shell: '#1c1d20', stand: 'v', mark: 'LG', wall: ['#3a0d0d', '#070303', '#ff3b3b'] },
-  odyssey: { W: 615, H: 366, bezel: 6, chin: 8, shell: '#e5e6e8', stand: 'flat', mark: 'SAMSUNG', wall: ['#151a3a', '#04050c', '#6c7fff'] },
-  ultrasharp: { W: 611, H: 362, bezel: 6, chin: 9, shell: '#2a2b2f', stand: 'flat', mark: 'DELL', wall: ['#0e2a4a', '#04080e', '#3d8bff'] },
-  pg27: { W: 609, H: 366, bezel: 7, chin: 13, shell: '#111214', stand: 'v', mark: 'ROG', wall: ['#2a0d33', '#070309', '#d040ff'] },
-  studio: { W: 623, H: 362, bezel: 13, chin: 0, shell: '#c9ccd1', stand: 'apple', mark: '', wall: ['#2f2a5c', '#0a0914', '#ff8a3d'] },
+  ultragear: { W: 614, H: 368, bezel: 3, chin: 12, shell: '#1c1d20', stand: 'v', mark: 'LG', accent: '#e0262f', wall: ['#3a0d0d', '#070303', '#ff3b3b'] },
+  odyssey: { W: 615, H: 366, bezel: 3, chin: 8, shell: '#e5e6e8', stand: 'flat', mark: 'SAMSUNG', glowRing: '#6c7fff', wall: ['#151a3a', '#04050c', '#6c7fff'] },
+  ultrasharp: { W: 611, H: 362, bezel: 3, chin: 9, shell: '#2a2b2f', stand: 'flat', mark: 'DELL', backColor: '#c9ccd1', wall: ['#0e2a4a', '#04080e', '#3d8bff'] },
+  pg27: { W: 609, H: 366, bezel: 3, chin: 13, shell: '#111214', stand: 'v', mark: 'ROG', eye: true, accent: '#d040ff', wall: ['#2a0d33', '#070309', '#d040ff'] },
+  studio: { W: 623, H: 362, bezel: 13, chin: 0, shell: '#c9ccd1', stand: 'apple', mark: '', apple: true, wall: ['#2f2a5c', '#0a0914', '#ff8a3d'] },
 }
 
 export function Monitor({ theme = 'ultragear' }) {
@@ -338,15 +341,56 @@ export function Monitor({ theme = 'ultragear' }) {
     const sh = H - bezel * 2 - chin
     return { bezel: new THREE.ShapeGeometry(roundRect(W - 2, H - 2, 6), 8), screen: planarUV(new THREE.ShapeGeometry(roundRect(sw, sh, 2), 4), sw, sh), sw, sh }
   }, [W, H, bezel, chin])
-  const shell = M.metal(t.shell, 0.4)
+  const apple = t.stand === 'apple'
+  const shell = apple ? M.aluminium() : M.metal(t.shell, 0.4)
+  const backMat = apple ? M.aluminium() : M.plastic(t.backColor ?? t.shell, 0.55)
+  const standMat = apple ? M.aluminium() : M.metal(t.backColor ?? '#2a2b2f', 0.4)
   const screenMat = desktopScreen(`mon:${theme}`, 1280, Math.round((1280 * geo.sh) / geo.sw), t.wall, { dock: false })
   const markMat = t.mark ? M.map(`mon-mark:${theme}`, label({ key: `mon-mark:${theme}`, w: 512, h: 96, lines: [{ text: t.mark, x: 0.5, y: 0.55, size: 0.6, weight: 600, align: 'center', track: 8, color: 'rgba(200,200,206,0.6)', font: FONT }] }), { transparent: true }) : null
+  const logoMat = t.apple ? appleLogo('studio', '#e9ebee') : null
+  // grile de aerisire pe spate și porturile de jos
+  const vents = useMemo(() => {
+    if (apple) {
+      const out = []
+      for (let i = 0; i < 24; i++) for (let j = 0; j < 2; j++) out.push([-W * 0.3 + i * (W * 0.6 / 23), H / 2 - 18 - j * 6, -10.2, 4, 1.6, 0.4])
+      return out
+    }
+    const out = []
+    for (let i = 0; i < 14; i++) out.push([-W * 0.2 + i * (W * 0.4 / 13), H * 0.12, -27.2, 3, 30, 0.4])
+    return out
+  }, [W, H, apple])
+  const ports = useMemo(() => [[-40, -H * 0.27, -22, 14, 5, 8], [-20, -H * 0.27, -22, 14, 5, 8], [0, -H * 0.27, -22, 9, 3.4, 8], [16, -H * 0.27, -22, 12, 4.5, 8], [36, -H * 0.27, -22, 6, 6, 8]], [H])
   const y0 = 140
   return (
     <group>
       <group position-y={y0 + H / 2}>
-        <Box size={[W, H, 14]} r={5} mat={shell} position-z={-7} />
-        <Box size={[W * 0.5, H * 0.55, 22]} r={10} mat={shell} position={[0, -H * 0.05, -16]} />
+        <Box size={[W, H, apple ? 20 : 10]} r={apple ? 6 : 4} mat={shell} position-z={apple ? -10 : -5} />
+        {/* carcasa electronicii, în trepte, cu grile și porturi (lipsește la Apple) */}
+        {!apple && (
+          <>
+            <Box size={[W * 0.62, H * 0.7, 10]} r={4} mat={backMat} position={[0, -H * 0.04, -14]} />
+            <Box size={[W * 0.36, H * 0.48, 10]} r={4} mat={backMat} position={[0, -H * 0.06, -22]} />
+            <Box size={[110, 24, 10]} r={2} mat={M.plastic('#0c0c0e', 0.8)} position={[0, -H * 0.27, -18]} />
+            <Boxes mat={M.plastic('#050506', 0.7)} items={ports} />
+          </>
+        )}
+        <Boxes mat={M.plastic('#0a0a0b', 0.8)} items={vents} />
+        {logoMat && (
+          <mesh material={logoMat} position={[0, 20, -20.1]} rotation-y={Math.PI}>
+            <planeGeometry args={[46, 54]} />
+          </mesh>
+        )}
+        {/* ochiul ROG și inelul de lumină de pe spate */}
+        {t.eye && (
+          <mesh material={M.glow(`mon-eye:${theme}`, { emissive: t.accent, emissiveIntensity: 1.5 })} position={[0, H * 0.06, -27.3]} rotation-y={Math.PI}>
+            <ringGeometry args={[34, 40, 6, 1]} />
+          </mesh>
+        )}
+        {t.glowRing && (
+          <mesh material={M.glow(`mon-ring:${theme}`, { emissive: t.glowRing, emissiveIntensity: 1.2 })} position={[0, H * 0.04, -27.3]} rotation-y={Math.PI}>
+            <ringGeometry args={[52, 56, 64]} />
+          </mesh>
+        )}
         <mesh geometry={geo.bezel} material={glassBlack()} position-z={0.03} />
         <mesh geometry={geo.screen} material={screenMat} position={[0, chin / 2, 0.06]} />
         {markMat && chin > 0 && (
@@ -354,13 +398,33 @@ export function Monitor({ theme = 'ultragear' }) {
             <planeGeometry args={[chin * 5.3, chin]} />
           </mesh>
         )}
+        {/* senzorul de lumină / camera din rama de sus */}
+        <mesh material={M.plastic('#000', 0.2)} position={[0, H / 2 - Math.max(bezel / 2, 1.5), 0.09]}>
+          <circleGeometry args={[apple ? 2.4 : 0.9, 16]} />
+        </mesh>
       </group>
       {/* piciorul și baza */}
-      <Box size={[t.stand === 'apple' ? 150 : 60, y0 + H * 0.35, t.stand === 'apple' ? 8 : 26]} r={4} mat={t.stand === 'apple' ? M.aluminium() : M.metal('#2a2b2f', 0.4)} position={[0, (y0 + H * 0.35) / 2, t.stand === 'apple' ? -45 : -40]} rotation-x={t.stand === 'apple' ? 0.2 : 0} />
-      {t.stand === 'v' ? (
-        [-1, 1].map((s) => <Box key={s} size={[24, 6, 170]} r={2} mat={M.metal('#2a2b2f', 0.4)} position={[s * 60, 3, -20]} rotation-y={s * 0.5} />)
+      {apple ? (
+        <>
+          {/* Studio Display: placa înclinată din aluminiu, cu decupaj pentru cablu */}
+          <Box size={[150, y0 + H * 0.35, 8]} r={3} mat={standMat} position={[0, (y0 + H * 0.35) / 2 - 4, -50]} rotation-x={0.22} />
+          <Box size={[150, 6, 190]} r={3} mat={standMat} position={[0, 3, -55]} />
+          <mesh material={M.plastic('#0a0a0b', 0.5)} position={[0, y0 * 0.45, -38]} rotation-x={0.22}>
+            <circleGeometry args={[8, 24]} />
+          </mesh>
+        </>
       ) : (
-        <Box size={[t.stand === 'apple' ? 150 : 250, 6, 200]} r={3} mat={t.stand === 'apple' ? M.aluminium() : M.metal('#2a2b2f', 0.4)} position={[0, 3, -50]} />
+        <>
+          <Box size={[60, y0 + H * 0.35, 26]} r={4} mat={standMat} position={[0, (y0 + H * 0.35) / 2, -46]} />
+          {/* decupajul de organizare a cablurilor */}
+          <Box size={[30, 34, 27]} r={8} mat={M.plastic('#050506', 0.8)} position={[0, y0 * 0.55, -46]} />
+          {t.accent && <Box size={[61, 4, 27]} r={1} mat={M.glow(`mon-acc:${theme}`, { emissive: t.accent, emissiveIntensity: 1 })} position={[0, 18, -46]} />}
+          {t.stand === 'v' ? (
+            [-1, 1].map((s) => <Box key={s} size={[26, 8, 180]} r={3} mat={standMat} position={[s * 58, 4, -6]} rotation-y={s * 0.55} />)
+          ) : (
+            <Box size={[250, 7, 190]} r={3} mat={standMat} position={[0, 3.5, -40]} />
+          )}
+        </>
       )}
     </group>
   )
