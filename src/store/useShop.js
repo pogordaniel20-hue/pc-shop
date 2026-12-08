@@ -18,6 +18,15 @@ export const useShop = create(
       favorites: [],
       // produsele deschise recent, cel mai nou primul (salvate)
       recent: [],
+      // produsele puse la comparat (cel mult 3, salvate)
+      compare: [],
+      toggleCompare: (id) => {
+        const on = get().compare.includes(id)
+        if (!on && get().compare.length >= 3) return get().notify('Poți compara cel mult 3 produse')
+        set((s) => ({ compare: on ? s.compare.filter((x) => x !== id) : [...s.compare, id] }))
+        get().notify(on ? 'Scos de la comparat' : `${bySlug(id).name} e la comparat`)
+      },
+      clearCompare: () => set({ compare: [] }),
       pushRecent: (id) => set((s) => (s.recent[0] === id ? {} : { recent: [id, ...s.recent.filter((x) => x !== id)].slice(0, 9) })),
 
       // starea showroom-ului (nu se salvează)
@@ -89,7 +98,7 @@ export const useShop = create(
       version: 3,
       // v3: catalog extins; coșul vechi rămâne valabil (id-urile s-au păstrat)
       migrate: (old, v) => (v === 2 ? { ...old, favorites: [] } : { cart: [], variants: {}, favorites: [] }),
-      partialize: (s) => ({ cart: s.cart, variants: s.variants, favorites: s.favorites, recent: s.recent }),
+      partialize: (s) => ({ cart: s.cart, variants: s.variants, favorites: s.favorites, recent: s.recent, compare: s.compare }),
     },
   ),
 )

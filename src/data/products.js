@@ -750,3 +750,24 @@ export const buildPrice = (b) => {
 export const optionPrice = (p, opt = 0) => p.price + (p.option.values[opt]?.d ?? 0)
 
 export const lei = (n) => new Intl.NumberFormat('ro-MD').format(n) + ' lei'
+
+// variantele unui produs: aceeași marcă și categorie, același model înainte de „, ”
+// (culoarea sau capacitatea vin după virgulă)
+const baseName = (p) => p.name.split(', ')[0]
+export const variantLabel = (p) => p.name.split(', ').slice(1).join(', ') || 'Standard'
+export function variantsOf(p) {
+  const list = products.filter((q) => q.brand === p.brand && q.cat === p.cat && baseName(q) === baseName(p))
+  return list.length > 1 ? list : []
+}
+// o nuanță aproximativă pentru bulina culorii, după cuvintele din nume
+const SHADES = [
+  [/deep blue|ocean|ultramarine|icyblue|blue/i, '#3a5fa8'],
+  [/orange/i, '#e7742f'],
+  [/pink/i, '#f0b8c6'],
+  [/purple/i, '#a99bd6'],
+  [/green|sage/i, '#9fb49a'],
+  [/desert/i, '#c9ae8f'],
+  [/silver|platinum|white|porcelain|pale/i, '#e3e3e1'],
+  [/black|negru|graphite|midnight|obsidian|jet|gray|grey|moonstone/i, '#2c2d30'],
+]
+export const variantShade = (p) => SHADES.find(([re]) => re.test(variantLabel(p)))?.[1] ?? null

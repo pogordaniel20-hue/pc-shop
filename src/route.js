@@ -13,6 +13,7 @@ export function parseRoute(pathname) {
     return { mode: 'build', id: b, index }
   }
   if (a === 'comanda') return { mode: 'checkout', id: null, index: -1 }
+  if (a === 'comparare') return { mode: 'compare', id: null, index: -1 }
   if (a === 'credite') return { mode: 'credits', id: null, index: -1 }
   return { mode: 'wall', id: null, index: -1 }
 }

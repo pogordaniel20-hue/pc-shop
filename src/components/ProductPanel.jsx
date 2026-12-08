@@ -3,8 +3,8 @@
 import { useEffect } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Heart, Link2, RotateCcw, ShieldCheck, Truck } from 'lucide-react'
-import { bySlug, catLabel, compatibleWith, lei, optionPrice, stockLabel } from '../data/products'
+import { ArrowLeft, ArrowRight, Heart, Link2, RotateCcw, Scale, ShieldCheck, Truck } from 'lucide-react'
+import { bySlug, catLabel, compatibleWith, lei, optionPrice, stockLabel, variantLabel, variantShade, variantsOf } from '../data/products'
 import { useShop, useVariant, useVisible } from '../store/useShop'
 import { Price, Thumb, panelIn, itemIn, fadeIn, EASE } from './ui'
 
@@ -18,7 +18,8 @@ export function ProductPanel() {
   const visible = useVisible()
   const fav = useShop((s) => s.favorites.includes(id))
   const recentIds = useShop((s) => s.recent)
-  const { setVariant, add, toggleFav, setFocusId, notify, pushRecent } = useShop.getState()
+  const inCompare = useShop((s) => s.compare.includes(id))
+  const { setVariant, add, toggleFav, setFocusId, notify, pushRecent, toggleCompare } = useShop.getState()
   // istoricul „văzute recent” se actualizează la fiecare produs deschis
   useEffect(() => {
     if (p) pushRecent(p.id)
@@ -36,6 +37,7 @@ export function ProductPanel() {
   const compat = compatibleWith(p).slice(0, 4)
   const recent = recentIds.filter((x) => x !== p.id).map(bySlug).filter(Boolean).slice(0, 4)
   const monthly = Math.ceil(price / 12)
+  const siblings = variantsOf(p)
   const share = () => {
     const url = window.location.href
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => notify('Linkul produsului e copiat'), () => notify(url))
@@ -77,6 +79,16 @@ export function ProductPanel() {
               <strong>{p.brand}</strong> · {kind}
             </p>
             <span className="pd-actions">
+            <button
+              type="button"
+              className={`fav${inCompare ? ' is-on' : ''}`}
+              aria-pressed={inCompare}
+              aria-label={inCompare ? 'Scoate de la comparat' : 'Pune la comparat'}
+              title="Compară"
+              onClick={() => toggleCompare(p.id)}
+            >
+              <Scale size={17} strokeWidth={1.6} aria-hidden="true" />
+            </button>
             <button type="button" className="fav" aria-label="Copiază linkul produsului" onClick={share}>
               <Link2 size={17} strokeWidth={1.6} aria-hidden="true" />
             </button>
@@ -104,6 +116,25 @@ export function ProductPanel() {
           <motion.p variants={itemIn} className="pd-line">
             {p.line}
           </motion.p>
+
+          {siblings.length > 0 && (
+            <motion.div variants={itemIn} className="opt variants">
+              <p className="variants-h">
+                Variantă: <strong>{variantLabel(p)}</strong>
+              </p>
+              <div className="pills">
+                {siblings.map((q) => {
+                  const shade = variantShade(q)
+                  return (
+                    <Link key={q.id} to={`/produs/${q.id}`} replace className={`pill variant${q.id === p.id ? ' is-on' : ''}`} aria-current={q.id === p.id ? 'true' : undefined}>
+                      {shade && <span className="swatch" style={{ background: shade }} aria-hidden="true" />}
+                      {variantLabel(q)}
+                    </Link>
+                  )
+                })}
+              </div>
+            </motion.div>
+          )}
 
           {p.option.values.length > 1 && (
             <motion.fieldset variants={itemIn} className="opt">

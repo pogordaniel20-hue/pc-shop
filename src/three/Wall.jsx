@@ -2,8 +2,9 @@
 // Lista vine din filtre și căutare: nișele se mută lin pe noile locuri, cele noi se aprind.
 // La hover produsul se întoarce mai repede și vine puțin în față; la selecție camera intră
 // în nișă și produsul se poate roti cu mouse-ul.
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { Html } from '@react-three/drei'
 import { useNavigate } from 'react-router-dom'
 import { easing } from 'maath'
 import * as THREE from 'three'
@@ -45,6 +46,37 @@ const tileGeo = (() => {
 })()
 // peretele e negru complet: nu primește lumină, ca nișele să pară tăiate în întuneric
 const wallMat = new THREE.MeshBasicMaterial({ color: '#000000' })
+
+// butonul „în coș” care apare pe nișa de sub mouse; rămâne cât timp mouse-ul e pe el
+function QuickAdd({ p, show }) {
+  const [pin, setPin] = useState(false)
+  const [linger, setLinger] = useState(false)
+  // o pauză scurtă la ieșire, ca mouse-ul să poată trece de pe nișă pe buton
+  useEffect(() => {
+    if (show) return setLinger(true)
+    const t = setTimeout(() => setLinger(false), 220)
+    return () => clearTimeout(t)
+  }, [show])
+  if (!(show || pin || linger)) return null
+  const add = (e) => {
+    e.stopPropagation()
+    useShop.getState().add(p.id)
+  }
+  return (
+    <Html position={[NICHE_W / 2 - 0.3, NICHE_H / 2 - 0.38, 0.02]} center zIndexRange={[20, 0]}>
+      <button
+        type="button"
+        className={`quick-add${show || pin ? ' is-on' : ''}`}
+        aria-label={`Adaugă ${p.name} în coș`}
+        onPointerEnter={() => setPin(true)}
+        onPointerLeave={() => setPin(false)}
+        onClick={add}
+      >
+        <span aria-hidden="true">+</span> În coș
+      </button>
+    </Html>
+  )
+}
 
 function ProductNiche({ p, slot, selected, interactive }) {
   const navigate = useNavigate()
@@ -113,6 +145,7 @@ function ProductNiche({ p, slot, selected, interactive }) {
         <planeGeometry args={[NICHE_W, NICHE_H]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
+      {interactive && !selected && <QuickAdd p={p} show={hovered} />}
     </group>
   )
 }

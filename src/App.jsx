@@ -9,6 +9,7 @@ import { BuildsOverlay, BuildPanel } from './components/Builds'
 import { CartDrawer } from './components/CartDrawer'
 import { Checkout } from './components/Checkout'
 import { Credits } from './components/Credits'
+import { Compare, CompareBar } from './components/Compare'
 import { Toast } from './components/Toast'
 import { useKeyboard } from './components/useKeyboard'
 import { Wordmark } from './components/Wordmark'
@@ -32,7 +33,7 @@ export default function App() {
       <a className="skip" href="#ui">
         Sari la conținut
       </a>
-      <div className={`stage-wrap${route.mode === 'checkout' || route.mode === 'credits' ? ' is-dim' : ''}`}>
+      <div className={`stage-wrap${route.mode === 'checkout' || route.mode === 'credits' || route.mode === 'compare' ? ' is-dim' : ''}`}>
         <Suspense fallback={<div className="stage-fallback" />}>
           <Experience />
         </Suspense>
@@ -45,12 +46,14 @@ export default function App() {
             <Route path="/produs/:id" element={<ProductPanel />} />
             <Route path="/pachete" element={<BuildsOverlay />} />
             <Route path="/pachet/:id" element={<BuildPanel />} />
+            <Route path="/comparare" element={<Compare />} />
             <Route path="/credite" element={<Credits />} />
             <Route path="/comanda" element={<Checkout />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AnimatePresence>
       </main>
+      <CompareBar route={route} />
       <CartDrawer />
       <Toast />
     </>
