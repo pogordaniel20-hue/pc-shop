@@ -6,6 +6,8 @@ import { useShop, cartTotal, cartCount, lineTotal } from '../store/useShop'
 import { Minus, Plus, X } from 'lucide-react'
 import { Thumb, Price, EASE } from './ui'
 
+const FREE_SHIP = 5000
+
 export function CartLines({ editable = true }) {
   const cart = useShop((s) => s.cart)
   const setQty = useShop((s) => s.setQty)
@@ -120,7 +122,15 @@ export function CartDrawer() {
                     <span>Total</span>
                     <Price value={total} className="sum-val" />
                   </div>
-                  <p className="fine">Livrare gratuită de la 5 000 lei</p>
+                  {/* bara spre livrarea gratuită: cât mai lipsește, cu umplere animată */}
+                  <div className="ship">
+                    <p className="fine">
+                      {total >= FREE_SHIP ? 'Livrarea e gratuită' : <>Încă <strong className="tabular">{lei(FREE_SHIP - total)}</strong> până la livrare gratuită</>}
+                    </p>
+                    <span className="ship-bar" aria-hidden="true">
+                      <motion.span initial={false} animate={{ scaleX: Math.min(1, total / FREE_SHIP) }} transition={{ duration: 0.5, ease: EASE }} />
+                    </span>
+                  </div>
                   <button
                     type="button"
                     className="cta"

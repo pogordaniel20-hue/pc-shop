@@ -2238,3 +2238,179 @@ kbd {
   line-height: 1;
   margin: 2px auto 14px;
 }
+
+/* ---------- finisaje „pro”: pornire, rate, garanții, cumpărare rapidă, livrare ---------- */
+
+/* ecranul de pornire: marca pe negru și o linie care se umple, apoi dispare */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: #000;
+  transition: opacity 600ms var(--ease), visibility 0s 600ms;
+  /* plasă de siguranță: dacă scena nu pornește, ecranul tot se retrage */
+  animation: boot-out 600ms var(--ease) 8s forwards;
+}
+.boot .wordmark-hero {
+  font-size: clamp(56px, 7vw, 104px);
+}
+.boot-line {
+  position: relative;
+  width: 160px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.boot-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--orange), transparent);
+  animation: boot-run 1.1s var(--ease) infinite;
+}
+.boot-text {
+  margin: 0;
+  color: var(--ink-48);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+html.is-ready .boot {
+  opacity: 0;
+  visibility: hidden;
+}
+@keyframes boot-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes boot-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* butoanele de lângă titlu: link și favorite */
+.pd-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* rata lunară, sub preț */
+.pd-rate {
+  margin: 4px 0 0;
+  color: var(--ink-48);
+  font-size: 13px;
+}
+.pd-rate strong {
+  color: var(--ink-80);
+  font-weight: 600;
+}
+
+/* coș + cumpără acum */
+.buy .cta {
+  margin-top: 24px;
+}
+.buy-now {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 980px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--on-dark);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 160ms, border-color 160ms, transform 120ms var(--ease);
+}
+.buy-now:hover {
+  border-color: var(--orange);
+  background: rgba(255, 138, 61, 0.08);
+}
+.buy-now:active {
+  transform: scale(0.98);
+}
+
+/* garanțiile: trei casete mici, pe un rând */
+.trust {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.trust li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--ink-80);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.trust svg {
+  color: var(--orange);
+}
+
+/* progresul spre livrarea gratuită */
+.ship {
+  margin-top: 8px;
+}
+.ship .fine strong {
+  color: var(--on-dark);
+}
+.ship-bar {
+  display: block;
+  height: 4px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.ship-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff6a1a, var(--orange));
+  transform-origin: left;
+}
+
+/* notificarea: bifă portocalie în față */
+.toast {
+  padding-left: 12px;
+}
+.toast-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #0a0a0b;
+}
+.toast-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 46vw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-line::after {
+    animation: none;
+  }
+}

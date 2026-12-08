@@ -270,15 +270,22 @@ function Scene() {
   const fonts = useFontsReady()
   // camera de pachete se montează doar când mergi acolo: pe perete randăm doar cele 8 nișe
   const rooms = route.mode === 'builds' || route.mode === 'build'
+  // după primele cadre cu rafturi, ecranul de pornire se retrage
+  useEffect(() => {
+    if (!fonts) return
+    const t = setTimeout(() => document.documentElement.classList.add('is-ready'), 700)
+    return () => clearTimeout(t)
+  }, [fonts])
 
   return (
     <>
       <color attach="background" args={['#000000']} />
       <Studio />
-      <ambientLight intensity={0.25} />
+      <ambientLight intensity={0.08} />
       {/* spotul cald de sus și o lumină rece de contur, ca într-o vitrină */}
-      <directionalLight position={[1.5, 7, 6]} intensity={1.6} color="#ffffff" />
-      <directionalLight position={[-5, 2, -2]} intensity={0.7} color="#cfe0ff" />
+      <directionalLight position={[3, 7, 5]} intensity={2.6} color="#fff8ef" />
+      <directionalLight position={[-5, 3, -3]} intensity={1.8} color="#cfe0ff" />
+      <directionalLight position={[-3, -1, 6]} intensity={0.35} color="#ffe2c4" />
 
       {fonts && (
         <>

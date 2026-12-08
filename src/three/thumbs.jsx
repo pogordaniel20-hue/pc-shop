@@ -11,11 +11,14 @@ import { PartModel, knownBounds, measure } from './parts'
 export function Studio() {
   return (
     <Environment resolution={256} frames={1} background={false}>
-      <Lightformer form="rect" intensity={2.4} color="#ffffff" position={[0, 6, 3]} rotation-x={Math.PI / 2} scale={[12, 4, 1]} />
-      <Lightformer form="rect" intensity={1.6} color="#ffffff" position={[-6, 1, 3]} rotation-y={Math.PI / 2} scale={[8, 2, 1]} />
-      <Lightformer form="rect" intensity={1.2} color="#e8eefc" position={[6, 0, 2]} rotation-y={-Math.PI / 2} scale={[8, 1.5, 1]} />
-      <Lightformer form="rect" intensity={0.8} color="#f2f2f2" position={[0, -3, 6]} scale={[10, 1, 1]} />
-      <Lightformer form="ring" intensity={1.4} color="#ffffff" position={[0, 2, 8]} scale={3} />
+      {/* lumină cheie îngustă sus, contur rece puternic din dreapta-spate, umplere slabă:
+          contrast mai mare, deci volume și muchii mai pronunțate pe metal și sticlă */}
+      <Lightformer form="rect" intensity={3.6} color="#ffffff" position={[0, 6, 3]} rotation-x={Math.PI / 2} scale={[9, 2.5, 1]} />
+      <Lightformer form="rect" intensity={0.6} color="#ffffff" position={[-6, 1, 3]} rotation-y={Math.PI / 2} scale={[8, 2, 1]} />
+      <Lightformer form="rect" intensity={2.4} color="#e3ebff" position={[6, 0.5, 1]} rotation-y={-Math.PI / 2} scale={[8, 0.8, 1]} />
+      <Lightformer form="rect" intensity={2.2} color="#ffffff" position={[-4, 2, -6]} rotation-y={Math.PI / 4} scale={[0.6, 8, 1]} />
+      <Lightformer form="rect" intensity={0.25} color="#f2f2f2" position={[0, -3, 6]} scale={[10, 1, 1]} />
+      <Lightformer form="ring" intensity={0.9} color="#ffffff" position={[0, 2, 8]} scale={2.5} />
     </Environment>
   )
 }

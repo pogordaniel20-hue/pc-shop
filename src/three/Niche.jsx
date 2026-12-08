@@ -61,11 +61,12 @@ function tunnelGeometry(w, h, d) {
 // fundul nișei: grafit cald, cu conul de lumină al spotului;
 // cu label, aceeași funcție desenează buza din față a raftului, cu numele și prețul
 const shared = new Map()
-function useBackTexture(w, h, label) {
+function useBackTexture(w, h, label, hi = false) {
   const tex = useMemo(() => {
     // fundul e la fel în toate nișele: o singură textură
     if (!label && shared.has(`${w}x${h}`)) return shared.get(`${w}x${h}`)
-    const ppu = label ? 480 : 200
+    // eticheta e mică pe perete, dar umple ecranul în detaliu: atunci o desenăm la rezoluție mare
+    const ppu = label ? (hi ? 1100 : 480) : 200
     const c = document.createElement('canvas')
     c.width = Math.round(w * ppu)
     c.height = Math.round(h * ppu)
@@ -75,7 +76,9 @@ function useBackTexture(w, h, label) {
     t.userData = { c, ppu }
     if (!label) shared.set(`${w}x${h}`, t)
     return t
-  }, [w, h]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [w, h, hi]) // eslint-disable-line react-hooks/exhaustive-deps
+  // etichetele nu sunt comune: textura veche se eliberează din memoria plăcii video
+  useEffect(() => () => label && tex.dispose(), [tex]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const { c, ppu } = tex.userData
@@ -154,9 +157,9 @@ function useBackTexture(w, h, label) {
 }
 
 // materialele nișei; luminozitatea (0–1) se setează din useFrame-ul părintelui
-export function useNicheMaterials(w, h, label, labelH = 0.44) {
+export function useNicheMaterials(w, h, label, labelH = 0.44, hi = false) {
   const map = useBackTexture(w, h)
-  const lipMap = useBackTexture(w, labelH, label)
+  const lipMap = useBackTexture(w, labelH, label, hi)
   return useMemo(
     () => ({
       back: new THREE.MeshBasicMaterial({ map, toneMapped: false }),

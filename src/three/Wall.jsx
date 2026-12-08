@@ -20,7 +20,9 @@ const BOX_H = (NICHE_H - LABEL_H) * 0.8
 const DEPTH = -NICHE_D * 0.52
 const RADIUS = NICHE_D * 0.47
 const FLOOR = -NICHE_H / 2 + LABEL_H + 0.02
-const ROOM = [NICHE_W * 0.9, (NICHE_H - LABEL_H) * 0.94]
+// loc liber în detaliu: produsul urcă puțin de pe platan și se înclină după mouse,
+// deci păstrăm o margine sub tavanul nișei
+const ROOM = [NICHE_W * 0.84, (NICHE_H - LABEL_H - 0.18) * 0.86]
 
 // bucata de perete din jurul unei nișe: celula întreagă, cu golul nișei decupat
 const tileGeo = (() => {
@@ -54,7 +56,7 @@ function ProductNiche({ p, slot, selected, interactive }) {
     () => ({ brand: p.brand.toUpperCase(), kind: catLabel(p.cat), title: p.name, price: lei(p.price), stock: p.stock > 3 ? `${p.stock} în stoc` : p.stock > 0 ? `ultimele ${p.stock}` : 'la comandă', low: p.stock <= 3 }),
     [p],
   )
-  const mats = useNicheMaterials(NICHE_W, NICHE_H, label, LABEL_H)
+  const mats = useNicheMaterials(NICHE_W, NICHE_H, label, LABEL_H, selected)
   const item = useRef()
 
   const active = hovered || focused

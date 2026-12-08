@@ -16,6 +16,9 @@ export const useShop = create(
 
       // favorite: lista de id-uri, salvată
       favorites: [],
+      // produsele deschise recent, cel mai nou primul (salvate)
+      recent: [],
+      pushRecent: (id) => set((s) => (s.recent[0] === id ? {} : { recent: [id, ...s.recent.filter((x) => x !== id)].slice(0, 9) })),
 
       // starea showroom-ului (nu se salvează)
       filter: 'all',
@@ -86,7 +89,7 @@ export const useShop = create(
       version: 3,
       // v3: catalog extins; coșul vechi rămâne valabil (id-urile s-au păstrat)
       migrate: (old, v) => (v === 2 ? { ...old, favorites: [] } : { cart: [], variants: {}, favorites: [] }),
-      partialize: (s) => ({ cart: s.cart, variants: s.variants, favorites: s.favorites }),
+      partialize: (s) => ({ cart: s.cart, variants: s.variants, favorites: s.favorites, recent: s.recent }),
     },
   ),
 )

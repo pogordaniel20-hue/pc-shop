@@ -301,6 +301,12 @@ const PRO_COLORS = {
   orange: { body: '#d0612a', glass: '#dd7a45', logo: '#b9521f', ring: '#b8541f' },
   silver: { body: '#d7d8d6', glass: '#e6e6e3', logo: '#c4c5c2', ring: '#bdbebc' },
 }
+// fundalurile ecranului de blocare, potrivite culorii fiecărui model
+const PRO_WALL = {
+  deepblue: ['#1d2a55', '#05070f', '#4f7dff'],
+  orange: ['#5a240c', '#0c0503', '#ff7a2e'],
+  silver: ['#2c3038', '#08090b', '#c8d2e6'],
+}
 const PRO_SIZES = {
   max: { w: 78, h: 163.4, d: 8.75, r: 13.5 },
   pro: { w: 71.9, h: 150, d: 8.75, r: 12.5 },
@@ -323,71 +329,6 @@ function plateauShape(w, h, rTop, rBot) {
   return s
 }
 
-// fundalul din poza oficială: panglici negre lucioase cu reflexe albe, portocalii și albastre
-function ribbonWallpaper(key, w, h) {
-  const tex = label({
-    key: `scr:ribbons:${key}`,
-    w,
-    h,
-    draw: (g) => {
-      g.fillStyle = '#000'
-      g.fillRect(0, 0, w, h)
-      const lw = w * 0.085
-      const paths = [
-        (p) => p.roundRect(w * 0.06, h * 0.035, w * 0.88, h * 0.93, w * 0.16),
-        (p) => p.roundRect(w * 0.2, h * 0.09, w * 0.68, h * 0.27, w * 0.1),
-        (p) => {
-          p.moveTo(w * 0.94, h * 0.41)
-          p.lineTo(w * 0.42, h * 0.41)
-          p.quadraticCurveTo(w * 0.3, h * 0.41, w * 0.3, h * 0.47)
-          p.quadraticCurveTo(w * 0.3, h * 0.53, w * 0.42, h * 0.53)
-          p.lineTo(w * 0.72, h * 0.53)
-          p.quadraticCurveTo(w * 0.82, h * 0.53, w * 0.82, h * 0.6)
-          p.lineTo(w * 0.82, h * 0.66)
-        },
-        (p) => p.roundRect(w * 0.12, h * 0.7, w * 0.62, h * 0.2, w * 0.1),
-      ]
-      const tube = (draw) => {
-        // tub lucios: contur deschis lat, apoi miez negru, apoi o linie fină de reflex
-        for (const [width, color, blur] of [
-          [lw, '#7d869a', w * 0.035],
-          [lw * 0.8, '#05060a', 0],
-          [lw * 0.05, 'rgba(255,255,255,0.5)', w * 0.006],
-        ]) {
-          g.save()
-          g.beginPath()
-          draw(g)
-          g.lineWidth = width
-          g.lineCap = 'round'
-          g.lineJoin = 'round'
-          g.strokeStyle = color
-          g.shadowColor = color
-          g.shadowBlur = blur
-          g.stroke()
-          g.restore()
-        }
-      }
-      paths.forEach(tube)
-      // reflexele colorate peste panglici
-      g.save()
-      g.globalCompositeOperation = 'source-atop'
-      const warm = g.createLinearGradient(0, h * 0.52, 0, h * 0.82)
-      warm.addColorStop(0, 'rgba(255,138,61,0)')
-      warm.addColorStop(0.5, 'rgba(255,120,40,0.6)')
-      warm.addColorStop(1, 'rgba(255,138,61,0)')
-      g.fillStyle = warm
-      g.fillRect(0, 0, w, h)
-      const cool = g.createLinearGradient(0, h * 0.02, 0, h * 0.4)
-      cool.addColorStop(0, 'rgba(90,120,200,0)')
-      cool.addColorStop(0.5, 'rgba(110,140,220,0.45)')
-      cool.addColorStop(1, 'rgba(90,120,200,0)')
-      g.fillStyle = cool
-      g.fillRect(0, 0, w, h)
-      g.restore()
-    },
-  })
-  return M.glow(`scr:ribbons:${key}`, { emissiveMap: tex, emissiveIntensity: 0.8 })
-}
 
 // sigla de pe panoul de sticlă: un măr desenat din curbe, mai lucios decât sticla mată
 export function appleLogo(key, color) {
@@ -465,7 +406,8 @@ export function IPhonePro({ size = 'max', color = 'deepblue' }) {
   const bodyMat = M.metal(C.body, 0.38)
   const plateauMat = M.metal(C.body, 0.32)
   const panelMat = gloss(C.glass, 0.62, 0.15)
-  const screenMat = ribbonWallpaper(size, 700, Math.round((700 * geo.sh) / geo.sw))
+  // ecranul de blocare iOS: ceasul mare și un fundal cald-rece în culoarea telefonului
+  const screenMat = phoneScreen('pro:' + size + ':' + color, 700, Math.round((700 * geo.sh) / geo.sw), PRO_WALL[color] ?? PRO_WALL.deepblue)
   const logoMat = appleLogo(color, C.logo)
   const side = w / 2 + 1.4
   return (

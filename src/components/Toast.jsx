@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { useShop } from '../store/useShop'
+import { Check } from 'lucide-react'
 import { EASE } from './ui'
 
 export function Toast() {
@@ -17,7 +18,10 @@ export function Toast() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE }}
           >
-            {toast.text}
+            <span className="toast-ico" aria-hidden="true">
+              <Check size={14} strokeWidth={2.4} />
+            </span>
+            <span className="toast-text">{toast.text}</span>
             <button type="button" onClick={() => setCartOpen(true)}>
               Vezi coșul
             </button>

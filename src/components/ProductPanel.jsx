@@ -1,9 +1,10 @@
 // Pagina produsului: camera a zburat deja la raft; în stânga scrie mare ce piesă e și de la cine,
 // în dreapta e cartela cu prețul, opțiunile, stocul și piesele compatibile.
+import { useEffect } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
-import { bySlug, catLabel, compatibleWith, optionPrice, stockLabel } from '../data/products'
+import { ArrowLeft, ArrowRight, Heart, Link2, RotateCcw, ShieldCheck, Truck } from 'lucide-react'
+import { bySlug, catLabel, compatibleWith, lei, optionPrice, stockLabel } from '../data/products'
 import { useShop, useVariant, useVisible } from '../store/useShop'
 import { Price, Thumb, panelIn, itemIn, fadeIn, EASE } from './ui'
 
@@ -16,7 +17,12 @@ export function ProductPanel() {
   const v = useVariant(id)
   const visible = useVisible()
   const fav = useShop((s) => s.favorites.includes(id))
-  const { setVariant, add, toggleFav, setFocusId } = useShop.getState()
+  const recentIds = useShop((s) => s.recent)
+  const { setVariant, add, toggleFav, setFocusId, notify, pushRecent } = useShop.getState()
+  // istoricul „văzute recent” se actualizează la fiecare produs deschis
+  useEffect(() => {
+    if (p) pushRecent(p.id)
+  }, [p, pushRecent])
   if (!p) return <Navigate to="/" replace />
 
   // navighezi prin ce vezi pe perete; produsul curent rămâne în listă chiar dacă filtrele l-au scos
@@ -28,6 +34,17 @@ export function ProductPanel() {
   const price = optionPrice(p, v.opt)
   const kind = catLabel(p.cat)
   const compat = compatibleWith(p).slice(0, 4)
+  const recent = recentIds.filter((x) => x !== p.id).map(bySlug).filter(Boolean).slice(0, 4)
+  const monthly = Math.ceil(price / 12)
+  const share = () => {
+    const url = window.location.href
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => notify('Linkul produsului e copiat'), () => notify(url))
+    else notify(url)
+  }
+  const buyNow = () => {
+    add(p.id, { opt: v.opt })
+    navigate('/comanda')
+  }
 
   return (
     <motion.div className="pd" {...fadeIn}>
@@ -59,6 +76,10 @@ export function ProductPanel() {
             <p className="pd-brand">
               <strong>{p.brand}</strong> · {kind}
             </p>
+            <span className="pd-actions">
+            <button type="button" className="fav" aria-label="Copiază linkul produsului" onClick={share}>
+              <Link2 size={17} strokeWidth={1.6} aria-hidden="true" />
+            </button>
             <button
               type="button"
               className={`fav${fav ? ' is-on' : ''}`}
@@ -68,6 +89,7 @@ export function ProductPanel() {
             >
               <Heart size={18} strokeWidth={1.6} aria-hidden="true" />
             </button>
+            </span>
           </motion.div>
           <motion.h1 variants={itemIn} id="pd-name" className="pd-name">
             <span className="sr-only">{p.brand} </span>
@@ -75,6 +97,9 @@ export function ProductPanel() {
           </motion.h1>
           <motion.div variants={itemIn}>
             <Price value={price} className="pd-price" />
+            <p className="pd-rate">
+              sau <strong className="tabular">{lei(monthly)}</strong> / lună, 12 rate fără dobândă
+            </p>
           </motion.div>
           <motion.p variants={itemIn} className="pd-line">
             {p.line}
@@ -94,15 +119,31 @@ export function ProductPanel() {
             </motion.fieldset>
           )}
 
-          <motion.button variants={itemIn} type="button" className="cta" whileTap={{ scale: 0.98 }} onClick={() => add(p.id, { opt: v.opt })}>
-            <span>Adaugă în coș</span>
-            <span className="cta-price">
-              <Price value={price} />
-            </span>
-          </motion.button>
+          <motion.div variants={itemIn} className="buy">
+            <motion.button type="button" className="cta" whileTap={{ scale: 0.98 }} onClick={() => add(p.id, { opt: v.opt })}>
+              <span>Adaugă în coș</span>
+              <span className="cta-price">
+                <Price value={price} />
+              </span>
+            </motion.button>
+            <button type="button" className="buy-now" onClick={buyNow}>
+              Cumpără acum
+            </button>
+          </motion.div>
           <motion.p variants={itemIn} className={`stock is-${stockLevel(p.stock)}`}>
             <span className="dot" aria-hidden="true" /> {stockLabel(p.stock)} · livrare în 24 h în toată Moldova
           </motion.p>
+          <motion.ul variants={itemIn} className="trust" aria-label="Garanții">
+            <li>
+              <ShieldCheck size={16} strokeWidth={1.6} aria-hidden="true" /> Garanție 24 luni
+            </li>
+            <li>
+              <RotateCcw size={16} strokeWidth={1.6} aria-hidden="true" /> Retur 14 zile
+            </li>
+            <li>
+              <Truck size={16} strokeWidth={1.6} aria-hidden="true" /> {price >= 5000 ? 'Livrare gratuită' : 'Livrare 49 lei'}
+            </li>
+          </motion.ul>
 
           <motion.dl variants={itemIn} className="specs">
             <div>
@@ -122,6 +163,28 @@ export function ProductPanel() {
               <h2 id="compat-h">Merge cu</h2>
               <ul>
                 {compat.map((q) => (
+                  <li key={q.id}>
+                    <Link to={`/produs/${q.id}`} replace>
+                      <Thumb p={q} />
+                      <span className="compat-text">
+                        <span className="compat-brand">
+                          {q.brand} · {catLabel(q.cat)}
+                        </span>
+                        <span className="compat-name">{q.name}</span>
+                      </span>
+                      <Price value={q.price} className="compat-price" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </motion.section>
+          )}
+
+          {recent.length > 0 && (
+            <motion.section variants={itemIn} className="compat" aria-labelledby="recent-h">
+              <h2 id="recent-h">Văzute recent</h2>
+              <ul>
+                {recent.map((q) => (
                   <li key={q.id}>
                     <Link to={`/produs/${q.id}`} replace>
                       <Thumb p={q} />

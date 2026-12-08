@@ -11,6 +11,7 @@ import { Checkout } from './components/Checkout'
 import { Credits } from './components/Credits'
 import { Toast } from './components/Toast'
 import { useKeyboard } from './components/useKeyboard'
+import { Wordmark } from './components/Wordmark'
 
 // scena 3D vine într-un chunk separat; interfața apare imediat
 const Experience = lazy(() => import('./three/Experience').then((m) => ({ default: m.Experience })))
@@ -22,6 +23,12 @@ export default function App() {
 
   return (
     <>
+      {/* ecranul de pornire: marca și o linie de încărcare, până aprinde scena primele rafturi */}
+      <div className="boot" aria-hidden="true">
+        <Wordmark size="hero" as="div" />
+        <span className="boot-line" />
+        <p className="boot-text">Pregătim showroom-ul</p>
+      </div>
       <a className="skip" href="#ui">
         Sari la conținut
       </a>
