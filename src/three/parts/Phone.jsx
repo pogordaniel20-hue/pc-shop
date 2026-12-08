@@ -390,7 +390,7 @@ function ribbonWallpaper(key, w, h) {
 }
 
 // sigla de pe panoul de sticlă: un măr desenat din curbe, mai lucios decât sticla mată
-function appleLogo(key, color) {
+export function appleLogo(key, color) {
   const tex = label({
     key: `apple-logo:${key}`,
     w: 256,

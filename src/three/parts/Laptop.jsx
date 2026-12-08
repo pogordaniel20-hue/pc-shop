@@ -6,51 +6,77 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { FONT, M, label, planarUV, roundRect } from './kit'
 import { Box, Boxes } from './bits'
+import { appleLogo } from './Phone'
 import { desktopScreen, glassBlack } from './screens'
 
 const THEMES = {
-  macbook: { W: 304, D: 215, T: 11.3, lidT: 4.2, shell: '#c9ccd1', keys: '#19191b', well: '#b3b6bb', notch: true, bezel: 5.5, pad: [0.42, 0.36], wall: ['#2f2a5c', '#0a0914', '#ff8a3d'] },
-  macmidnight: { W: 304, D: 215, T: 11.3, lidT: 4.2, shell: '#2c3038', keys: '#101113', well: '#23262d', notch: true, bezel: 5.5, pad: [0.42, 0.36], wall: ['#16243d', '#05070c', '#4f8ef7'] },
-  mbp: { W: 312.6, D: 221.2, T: 15.5, lidT: 5, shell: '#2e2f33', keys: '#0e0e10', well: '#26272b', notch: true, bezel: 5.5, pad: [0.4, 0.36], speakers: true, wall: ['#3d1d12', '#0a0605', '#ff6a2a'] },
-  mbp16: { W: 355.7, D: 248.1, T: 16.8, lidT: 5, shell: '#c4c7cc', keys: '#141416', well: '#aeb1b6', notch: true, bezel: 5.5, pad: [0.4, 0.36], speakers: true, wall: ['#123a3a', '#040b0b', '#3ec7b4'] },
+  macbook: { mac: true, W: 304, D: 215, T: 11.3, lidT: 4.2, shell: '#c9ccd1', keys: '#19191b', well: '#b3b6bb', notch: true, bezel: 5.5, pad: [0.42, 0.36], wall: ['#2f2a5c', '#0a0914', '#ff8a3d'] },
+  macmidnight: { mac: true, W: 304, D: 215, T: 11.3, lidT: 4.2, shell: '#2c3038', keys: '#101113', well: '#23262d', notch: true, bezel: 5.5, pad: [0.42, 0.36], wall: ['#16243d', '#05070c', '#4f8ef7'] },
+  mbp: { mac: true, W: 312.6, D: 221.2, T: 15.5, lidT: 5, shell: '#2e2f33', keys: '#0e0e10', well: '#26272b', notch: true, bezel: 5.5, pad: [0.4, 0.36], speakers: true, wall: ['#3d1d12', '#0a0605', '#ff6a2a'] },
+  mbp16: { mac: true, W: 355.7, D: 248.1, T: 16.8, lidT: 5, shell: '#c4c7cc', keys: '#141416', well: '#aeb1b6', notch: true, bezel: 5.5, pad: [0.4, 0.36], speakers: true, wall: ['#123a3a', '#040b0b', '#3ec7b4'] },
   xps: { W: 309.5, D: 209.7, T: 18, lidT: 5, shell: '#d0d3d7', deck: '#18181b', keys: '#0f0f11', well: '#18181b', bezel: 5, chin: 6, mark: 'DELL', pad: [0.36, 0.33], wall: ['#0e2a4a', '#04080e', '#3d8bff'] },
-  zephyrus: { W: 354, D: 246, T: 17.4, lidT: 6, shell: '#8f9399', deck: '#3a3c41', keys: '#111214', well: '#2b2d31', bezel: 6, chin: 8, mark: 'ROG', rgb: '#ff8a3d', pad: [0.36, 0.3], speakers: true, wall: ['#3a0d0d', '#070303', '#ff3b3b'] },
+  zephyrus: { W: 354, D: 246, T: 17.4, lidT: 6, shell: '#8f9399', deck: '#3a3c41', keys: '#111214', well: '#2b2d31', bezel: 6, chin: 8, mark: 'ROG', slash: true, rgb: '#ff8a3d', pad: [0.36, 0.3], speakers: true, wall: ['#3a0d0d', '#070303', '#ff3b3b'] },
   zenbook: { W: 312.4, D: 220.1, T: 14.9, lidT: 5, shell: '#1e3654', keys: '#0f1826', well: '#1a2e47', bezel: 6, chin: 9, mark: 'ASUS ZENBOOK', pad: [0.36, 0.33], wall: ['#173a5e', '#050b12', '#69b4ff'] },
-  thinkpad: { W: 315.6, D: 222.5, T: 15.4, lidT: 5, shell: '#18191c', keys: '#0b0b0c', well: '#121315', bezel: 6.5, chin: 10, mark: 'ThinkPad', nub: true, pad: [0.3, 0.24], wall: ['#2a2a2a', '#080808', '#e0413a'] },
-  legion: { W: 363.4, D: 261.5, T: 21.9, lidT: 7, shell: '#2b2d31', keys: '#111113', well: '#202226', bezel: 6.5, chin: 10, mark: 'LEGION', rgb: '#ffffff', numpad: true, pad: [0.3, 0.28], wall: ['#0d2a40', '#03080d', '#3ec7ff'] },
+  thinkpad: { W: 315.6, D: 222.5, T: 15.4, lidT: 5, shell: '#18191c', keys: '#0b0b0c', well: '#121315', bezel: 6.5, chin: 10, mark: 'ThinkPad', corner: true, nub: true, pad: [0.3, 0.24], wall: ['#2a2a2a', '#080808', '#e0413a'] },
+  legion: { W: 363.4, D: 261.5, T: 21.9, lidT: 7, shell: '#2b2d31', keys: '#111113', well: '#202226', bezel: 6.5, chin: 10, mark: 'LEGION', corner: true, bump: true, rgb: '#ffffff', numpad: true, pad: [0.3, 0.28], wall: ['#0d2a40', '#03080d', '#3ec7ff'] },
   spectre: { W: 313.5, D: 220.4, T: 17, lidT: 5, shell: '#23262d', keys: '#101114', well: '#1b1d22', bezel: 5.5, chin: 8, mark: 'hp', accent: '#c48a57', pad: [0.4, 0.32], wall: ['#3a2418', '#0b0705', '#d9975e'] },
   swift: { W: 312.9, D: 217.9, T: 14.9, lidT: 5, shell: '#b9c0c8', keys: '#1a1c20', well: '#a6adb5', bezel: 6, chin: 9, mark: 'acer', pad: [0.36, 0.32], wall: ['#17324a', '#05090e', '#78c0ff'] },
 }
 
-// tastatura: rânduri în unități de tastă; ultima tastă din rând umple până la 15 unități
-const ROWS = [
-  { depth: 0.62, keys: Array(15).fill(1) },
-  { depth: 1, keys: [...Array(13).fill(1), 2] },
-  { depth: 1, keys: [1.5, ...Array(12).fill(1), 1.5] },
-  { depth: 1, keys: [1.75, ...Array(11).fill(1), 2.25] },
-  { depth: 1, keys: [2.25, ...Array(10).fill(1), 2.75] },
-  { depth: 1, keys: [1, 1, 1, 1.25, 'space', 1.25, 1, 1, 1] },
+// tastatura reală: rânduri în unități de tastă (15 pe lățime), [lățime, inscripție];
+// 'space' umple restul rândului, 'arrows' = blocul de săgeți în T întors (3 unități)
+const F_KEYS = Array.from({ length: 12 }, (_, i) => [1, `F${i + 1}`])
+const chars = (s) => s.split('').map((c) => [1, c])
+const ROW_SPEC = (mac) => [
+  { depth: 0.62, keys: [[1.5, mac ? 'esc' : 'Esc'], ...F_KEYS, [1.5, mac ? '' : 'Del']] },
+  { depth: 1, keys: [...chars('`1234567890-='), [2, mac ? 'delete' : 'Backspace']] },
+  { depth: 1, keys: [[1.5, mac ? 'tab' : 'Tab'], ...chars('QWERTYUIOP[]'), [1.5, '\\']] },
+  { depth: 1, keys: [[1.75, mac ? 'caps lock' : 'Caps'], ...chars("ASDFGHJKL;'"), [2.25, mac ? 'return' : 'Enter']] },
+  { depth: 1, keys: [[2.25, mac ? 'shift' : 'Shift'], ...chars('ZXCVBNM,./'), [2.75, mac ? 'shift' : 'Shift']] },
+  {
+    depth: 1,
+    keys: mac
+      ? [[1, 'fn'], [1, 'control'], [1, 'option'], [1.25, 'command'], ['space', ''], [1.25, 'command'], [1, 'option'], 'arrows']
+      : [[1, 'Ctrl'], [1, 'Fn'], [1, 'Win'], [1.25, 'Alt'], ['space', ''], [1.25, 'Alt'], [1, 'Ctrl'], 'arrows'],
+  },
 ]
+const NUMPAD = [['', '', '', ''], ['Num', '/', '*', '-'], ['7', '8', '9', '+'], ['4', '5', '6', ''], ['1', '2', '3', 'Ent'], ['0', '', '.', '']]
 
-function keyboard(width, z0, y, { numpad = false }) {
+function keyboard(width, z0, y, { numpad = false, mac = false }) {
   const cols = numpad ? 19 : 15
   const u = width / cols
   const gap = u * 0.1
   const items = []
-  let z = z0
-  for (const row of ROWS) {
-    const fixed = row.keys.reduce((n, k) => n + (k === 'space' ? 0 : k), 0)
-    const widths = row.keys.map((k) => (k === 'space' ? 15 - fixed : k))
-    let x = -width / 2
-    const dz = row.depth * u
-    for (const k of widths) {
-      items.push([x + (k * u) / 2, y, z + dz / 2, k * u - gap, 1, dz - gap])
-      x += k * u
-    }
-    if (numpad) for (let i = 0; i < 4; i++) items.push([x + u * 0.5 + (i + 0.25) * u * 0.92, y, z + dz / 2, u * 0.92 - gap, 1, dz - gap])
-    z += dz
+  const labels = []
+  let maxX = -Infinity
+  const put = (x, z, w, d, text) => {
+    items.push([x, y, z, w - gap, 1, d - gap])
+    if (text) labels.push([x, z, text])
+    maxX = Math.max(maxX, x + w / 2)
   }
-  return { items, depth: z - z0 }
+  let z = z0
+  ROW_SPEC(mac).forEach((row, ri) => {
+    const dz = row.depth * u
+    const fixed = row.keys.reduce((n, k) => n + (k === 'arrows' ? 3 : k[0] === 'space' ? 0 : k[0]), 0)
+    let x = -width / 2
+    for (const k of row.keys) {
+      if (k === 'arrows') {
+        // săgețile: stânga / dreapta pe jumătatea de jos, sus / jos suprapuse la mijloc
+        put(x + u / 2, z + dz * 0.75, u, dz / 2, '←')
+        put(x + u * 1.5, z + dz * 0.25, u, dz / 2, '↑')
+        put(x + u * 1.5, z + dz * 0.75, u, dz / 2, '↓')
+        put(x + u * 2.5, z + dz * 0.75, u, dz / 2, '→')
+        x += u * 3
+        continue
+      }
+      const kw = (k[0] === 'space' ? 15 - fixed : k[0]) * u
+      put(x + kw / 2, z + dz / 2, kw, dz, k[1])
+      x += kw
+    }
+    if (numpad) NUMPAD[ri].forEach((lab, i) => put(x + u * 0.5 + (i + 0.25) * u * 0.92, z + dz / 2, u * 0.92, dz, lab))
+    z += dz
+  })
+  return { items, labels, u, minX: -width / 2, maxX, z0, depth: z - z0 }
 }
 
 export default function Laptop({ theme = 'macbook', shell, wall }) {
@@ -62,7 +88,7 @@ export default function Laptop({ theme = 'macbook', shell, wall }) {
   const chin = t.chin ?? 0
   const LH = D - 4 // înălțimea capacului
 
-  const kb = useMemo(() => keyboard(W * 0.84, -D / 2 + 14, T + 0.55, { numpad: t.numpad }), [W, D, T, t.numpad])
+  const kb = useMemo(() => keyboard(W * 0.84, -D / 2 + 14, T + 0.55, { numpad: t.numpad, mac: t.mac }), [W, D, T, t.numpad, t.mac])
   const geo = useMemo(() => {
     const sw = W - bezel * 2
     const sh = LH - bezel * 2 - chin
@@ -107,6 +133,50 @@ export default function Laptop({ theme = 'macbook', shell, wall }) {
     ? M.map(`lap-chin:${theme}`, label({ key: `lap-chin:${theme}`, w: 1024, h: 128, lines: [{ text: t.mark, x: 0.5, y: 0.55, size: 0.5, weight: 500, align: 'center', track: 6, color: 'rgba(200,200,206,0.55)', font: FONT }] }), { transparent: true })
     : null
 
+  const light = lumHex(t.keys) > 0.5
+  const legends = useMemo(() => {
+    const ppm = 4
+    const spanX = kb.maxX - kb.minX
+    const tex = label({
+      key: `lap-legend:${theme}`,
+      w: Math.round(spanX * ppm),
+      h: Math.round(kb.depth * ppm),
+      draw: (g) => {
+        g.textAlign = 'center'
+        g.textBaseline = 'middle'
+        g.fillStyle = light ? '#2a2b30' : '#d4d5da'
+        for (const [x, z, text] of kb.labels) {
+          const one = text.length === 1
+          g.font = `${one ? 600 : 500} ${Math.round(kb.u * ppm * (one ? 0.32 : 0.16))}px ${FONT}`
+          g.fillText(text, (x - kb.minX) * ppm, (z - kb.z0) * ppm)
+        }
+      },
+    })
+    return M.map(`lap-legend:${theme}`, tex, {
+      transparent: true,
+      roughness: 0.6,
+      emissive: new THREE.Color(t.rgb ? '#ffffff' : '#000000'),
+      emissiveMap: t.rgb ? tex : null,
+      emissiveIntensity: t.rgb ? 0.8 : 0,
+    })
+  }, [theme, kb, light, t.rgb, t.mac])
+  const appleMat = t.mac ? appleLogo(`lap:${t.shell}`, lumHex(t.shell) > 0.5 ? '#e9ebee' : '#4b4f58') : null
+  // ROG Slash: liniuțe luminoase pe diagonala capacului
+  const slash = useMemo(() => {
+    if (!t.slash) return []
+    const out = []
+    for (let i = 0; i < 11; i++) out.push([W * 0.2 - i * 7.5, LH * 0.62 - i * 9, -lidT - 0.12, 5, 1.6, 0.2])
+    return out
+  }, [t.slash, W, LH, lidT])
+  // Legion: proeminența din spate cu grile de aerisire
+  const vents = useMemo(() => {
+    if (!t.bump) return []
+    const out = []
+    for (let i = 0; i < 26; i++) out.push([-W * 0.36 + i * ((W * 0.72) / 25), T * 0.45, -D / 2 - 10.6, 3.2, T * 0.5, 0.4])
+    return out
+  }, [t.bump, W, D, T])
+  const padZ = D / 2 - padD / 2 - 9
+
   return (
     <group>
       {/* baza */}
@@ -121,8 +191,26 @@ export default function Laptop({ theme = 'macbook', shell, wall }) {
         </mesh>
       )}
       <Boxes mat={keyMat} items={kb.items} />
+      <mesh material={legends} position={[(kb.minX + kb.maxX) / 2, T + 1.08, kb.z0 + kb.depth / 2]} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[kb.maxX - kb.minX, kb.depth]} />
+      </mesh>
       {grilles.length > 0 && <Boxes mat={M.plastic('#050505', 0.8)} items={grilles} />}
-      <Box size={[padW, 0.3, padD]} r={0.15} mat={M.plastic(lumHex(t.shell) > 0.5 ? '#bfc2c7' : '#2a2c31', 0.28)} position={[0, T + 0.1, D / 2 - padD / 2 - 9]} />
+      <Box size={[padW, 0.3, padD]} r={0.15} mat={M.plastic(lumHex(t.shell) > 0.5 ? '#bfc2c7' : '#2a2c31', 0.28)} position={[0, T + 0.1, padZ]} />
+      {/* butoanele TrackPoint, cu dungi roșii */}
+      {t.nub && (
+        <>
+          <Boxes mat={M.plastic('#0e0e10', 0.55)} items={[[-padW * 0.34, T + 0.3, padZ - padD / 2 - 4, padW * 0.3, 0.7, 6], [0, T + 0.3, padZ - padD / 2 - 4, padW * 0.3, 0.7, 6], [padW * 0.34, T + 0.3, padZ - padD / 2 - 4, padW * 0.3, 0.7, 6]]} />
+          <Boxes mat={M.plastic('#c8202a', 0.6)} items={[[-padW * 0.2, T + 0.68, padZ - padD / 2 - 4, 0.6, 0.1, 5], [padW * 0.2, T + 0.68, padZ - padD / 2 - 4, 0.6, 0.1, 5]]} />
+        </>
+      )}
+      {/* scobitura frontală de deschidere (MacBook) */}
+      {t.mac && <Box size={[W * 0.2, T * 0.35, 1]} r={0.4} mat={M.metal(t.shell, 0.55)} position={[0, T * 0.82, D / 2 - 0.2]} />}
+      {vents.length > 0 && (
+        <>
+          <Box size={[W * 0.8, T * 0.85, 12]} r={3} mat={shellMat} position={[0, T * 0.45, -D / 2 - 4]} />
+          <Boxes mat={M.plastic('#060606', 0.8)} items={vents} />
+        </>
+      )}
       {t.nub && (
         <mesh material={M.plastic('#d11f1f', 0.8)} position={[0, T + 1.2, kb.items[0][2] + kb.depth * 0.72]}>
           <cylinderGeometry args={[2.2, 2.2, 2, 16]} />
@@ -132,7 +220,7 @@ export default function Laptop({ theme = 'macbook', shell, wall }) {
       <Boxes mat={M.rubber()} items={feet} />
 
       {/* balamaua și capacul, înclinat cu ~108° față de bază */}
-      <mesh material={M.metal(t.deck ?? '#1a1b1e', 0.4)} position={[0, T, -D / 2 + 3]} rotation-z={Math.PI / 2}>
+      <mesh material={t.accent ? M.metal(t.accent, 0.25) : M.metal(t.deck ?? '#1a1b1e', 0.4)} position={[0, T, -D / 2 + 3]} rotation-z={Math.PI / 2}>
         <cylinderGeometry args={[T * 0.32, T * 0.32, W * 0.7, 20]} />
       </mesh>
       <group position={[0, T + 1, -D / 2 + 3]} rotation-x={-0.32}>
@@ -148,8 +236,14 @@ export default function Laptop({ theme = 'macbook', shell, wall }) {
         <mesh material={M.plastic('#000', 0.2)} position={[0, LH - bezel / 2, 0.08]}>
           <circleGeometry args={[1.2, 16]} />
         </mesh>
+        {appleMat && (
+          <mesh material={appleMat} position={[0, LH / 2, -lidT - 0.05]} rotation-y={Math.PI}>
+            <planeGeometry args={[W * 0.085, W * 0.1]} />
+          </mesh>
+        )}
+        {slash.length > 0 && <Boxes mat={M.glow('rog-slash', { emissive: '#ffffff', emissiveIntensity: 1.4 })} items={slash} />}
         {backMark && (
-          <mesh material={backMark} position={[0, LH / 2, -lidT - 0.05]} rotation-y={Math.PI}>
+          <mesh material={backMark} position={t.corner ? [-(W / 2 - 52), LH - 24, -lidT - 0.05] : [0, LH / 2, -lidT - 0.05]} rotation-y={Math.PI}>
             <planeGeometry args={[t.mark.length > 6 ? 90 : 60, t.mark.length > 6 ? 22.5 : 15]} />
           </mesh>
         )}
