@@ -291,7 +291,8 @@ function Scene() {
 
       <CameraRig route={route} layout={layout} aspect={aspect} />
 
-      <EffectComposer multisampling={0} disableNormalPass>
+      {/* netezirea marginilor (MSAA) se face aici: fără ea, contururile ies în trepte */}
+      <EffectComposer multisampling={8} disableNormalPass>
         <Bloom mipmapBlur intensity={0.55} luminanceThreshold={0.98} luminanceSmoothing={0.1} radius={0.6} />
         <Vignette offset={0.3} darkness={0.6} />
       </EffectComposer>
@@ -301,18 +302,19 @@ function Scene() {
 
 export function Experience() {
   // rezoluția scade singură pe plăcile video slabe și urcă la loc când e loc
-  const [dpr, setDpr] = useState(() => Math.min(1.5, window.devicePixelRatio || 1))
+  const maxDpr = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1))
+  const [dpr, setDpr] = useState(maxDpr)
   return (
     <Canvas
       className="stage"
       dpr={dpr}
-      gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+      gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
       style={{ touchAction: 'pan-y' }}
       camera={{ fov: FOV, near: 0.1, far: 120, position: [0, 0, 20] }}
       onPointerMissed={() => useShop.getState().setHovered(null)}
       aria-hidden="true"
     >
-      <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(Math.min(1.5, window.devicePixelRatio || 1))} flipflops={3} onFallback={() => setDpr(1)} />
+      <PerformanceMonitor onDecline={() => setDpr(1.25)} onIncline={() => setDpr(maxDpr)} flipflops={3} onFallback={() => setDpr(1.25)} />
       <Scene />
     </Canvas>
   )
