@@ -7,60 +7,135 @@ import { FONT, M, extrude, label, planarUV, roundRect } from './kit'
 import { Box, Boxes, Cyls } from './bits'
 import { glassBlack, gloss, phoneScreen } from './screens'
 
-// cams: tri = pătrat cu trei lentile, duo = pastilă verticală, col = trei lentile în coloană,
-// bar = bandă pe toată lățimea, ring = insulă rotundă, single = o lentilă
+// cams: tri = pătrat iPhone, duo = pastilă verticală, ultra = Galaxy Ultra, col / col2 = inele separate,
+// visor = vizorul Pixel, leica = disc central Xiaomi, hassel = cerc OnePlus, sq = pătrat închis, single = o lentilă
 const THEMES = {
   iphone: { w: 71.5, h: 149.6, d: 8.25, r: 11, bezel: 1.6, frame: '#a39a8e', back: '#cbbfae', matte: true, cams: 'tri', island: true, mark: '', wall: ['#3b2a20', '#0d0d12', '#d08a52'] },
   iphonemax: { w: 77.6, h: 163, d: 8.25, r: 12, bezel: 1.6, frame: '#3c3b3a', back: '#45443f', matte: true, cams: 'tri', island: true, mark: '', wall: ['#1d2333', '#07080c', '#6c7fae'] },
   iphone16: { w: 71.6, h: 147.6, d: 7.8, r: 11, bezel: 1.9, frame: '#6274d6', back: '#7d8ee8', matte: true, cams: 'duo', island: true, mark: '', wall: ['#24306e', '#0a0c1c', '#6d7df0'] },
-  galaxy: { w: 77.6, h: 162.8, d: 8.2, r: 5, bezel: 1.5, frame: '#5b5d63', back: '#3d4047', cams: 'col', mark: 'SAMSUNG', wall: ['#1a2a3a', '#06080b', '#3c8fd0'] },
+  galaxy: { w: 77.6, h: 162.8, d: 8.2, r: 5, bezel: 1.5, frame: '#5b5d63', back: '#3d4047', cams: 'ultra', spen: true, mark: 'SAMSUNG', wall: ['#1a2a3a', '#06080b', '#3c8fd0'] },
   galaxys: { w: 70.5, h: 146.9, d: 7.2, r: 9, bezel: 1.6, frame: '#a9c4e0', back: '#bcd3ea', cams: 'col', mark: 'SAMSUNG', wall: ['#2a3e5e', '#0a0f18', '#8ab8ff'] },
   galaxya: { w: 77.5, h: 162.2, d: 7.4, r: 9, bezel: 2.6, frame: '#2a2b30', back: '#3a3b44', cams: 'col', mark: 'SAMSUNG', wall: ['#3a1e4a', '#0b0710', '#b66bff'] },
-  pixel: { w: 72, h: 152.8, d: 8.5, r: 10, bezel: 1.8, frame: '#cfcac0', back: '#e9e5dc', matte: true, cams: 'bar', mark: 'G', wall: ['#4a3a20', '#100c06', '#e0b060'] },
-  xiaomi: { w: 75.3, h: 161.3, d: 9.5, r: 9, bezel: 1.6, frame: '#1c1c1f', back: '#1a1a1d', matte: true, cams: 'ring', mark: 'XIAOMI', wall: ['#2b1d12', '#080605', '#ff8a3d'] },
-  redmi: { w: 74.4, h: 162.4, d: 8.2, r: 8, bezel: 2.2, frame: '#2c3e57', back: '#33506f', cams: 'col', mark: 'REDMI', wall: ['#16334f', '#05090f', '#46a3e8'] },
-  oneplus: { w: 76.5, h: 162.9, d: 8.9, r: 9, bezel: 1.6, frame: '#26282c', back: '#1d2a3a', matte: true, cams: 'ring', mark: 'ONEPLUS', wall: ['#3a0f14', '#0b0405', '#e0413a'] },
+  pixel: { w: 72, h: 152.8, d: 8.5, r: 10, bezel: 1.8, frame: '#cfcac0', back: '#e9e5dc', matte: true, cams: 'visor', mark: 'G', wall: ['#4a3a20', '#100c06', '#e0b060'] },
+  xiaomi: { w: 75.3, h: 161.3, d: 9.5, r: 9, bezel: 1.6, frame: '#1c1c1f', back: '#1a1a1d', matte: true, cams: 'leica', lower: '#c9c7c1', mark: 'XIAOMI', wall: ['#2b1d12', '#080605', '#ff8a3d'] },
+  redmi: { w: 74.4, h: 162.4, d: 8.2, r: 8, bezel: 2.2, frame: '#2c3e57', back: '#33506f', cams: 'sq', mark: 'REDMI', wall: ['#16334f', '#05090f', '#46a3e8'] },
+  oneplus: { w: 76.5, h: 162.9, d: 8.9, r: 9, bezel: 1.6, frame: '#26282c', back: '#1d2a3a', matte: true, cams: 'hassel', mark: 'ONEPLUS', wall: ['#3a0f14', '#0b0405', '#e0413a'] },
   ipad: { w: 215.5, h: 281.6, d: 5.1, r: 15, bezel: 9, frame: '#a6aaaf', back: '#b9bdc2', matte: true, cams: 'single', mark: '', wall: ['#2a1d40', '#07060d', '#8b6dff'], tablet: true },
   ipadair: { w: 178.5, h: 247.6, d: 6.1, r: 14, bezel: 9.5, frame: '#b7aed6', back: '#c6bfe0', matte: true, cams: 'single', mark: '', wall: ['#3a2d5a', '#0b0912', '#c7a6ff'], tablet: true },
-  tab: { w: 208.6, h: 326.4, d: 5.4, r: 12, bezel: 8, frame: '#4a4c52', back: '#55585f', matte: true, cams: 'duo', mark: 'SAMSUNG', wall: ['#163a3a', '#050c0c', '#3ec7b4'], tablet: true },
-  pad: { w: 181.9, h: 268.7, d: 6.2, r: 13, bezel: 8.5, frame: '#5a6a5a', back: '#6c7d6c', matte: true, cams: 'ring', mark: 'XIAOMI', wall: ['#1f3a22', '#060b06', '#7fd07a'], tablet: true },
+  tab: { w: 208.6, h: 326.4, d: 5.4, r: 12, bezel: 8, frame: '#4a4c52', back: '#55585f', matte: true, cams: 'col2', mark: 'SAMSUNG', wall: ['#163a3a', '#050c0c', '#3ec7b4'], tablet: true },
+  pad: { w: 181.9, h: 268.7, d: 6.2, r: 13, bezel: 8.5, frame: '#5a6a5a', back: '#6c7d6c', matte: true, cams: 'sq', mark: 'XIAOMI', wall: ['#1f3a22', '#060b06', '#7fd07a'], tablet: true },
 }
 
-// insula și lentilele, în coordonatele spatelui (x pozitiv = stânga, privit din spate)
+// insula și lentilele, în coordonatele lumii (x pozitiv = stânga, privit din spate).
+// lentile [x, y, r]; bliț și senzori [x, y, r, peInsulă]
 function cameraLayout(t) {
   const { w, h } = t
+  const T = t.tablet
   const L = []
+  const F = []
+  const D = []
   let island = null
-  if (t.cams === 'tri') {
-    const s = w * 0.5
-    const cx = w / 2 - s / 2 - 3.5
-    const cy = h / 2 - s / 2 - 3.5
-    island = { size: [s, s], r: s * 0.24, at: [cx, cy] }
-    L.push([cx + s * 0.22, cy + s * 0.22, s * 0.19], [cx + s * 0.22, cy - s * 0.22, s * 0.19], [cx - s * 0.22, cy, s * 0.19])
-  } else if (t.cams === 'duo') {
-    const pw = t.tablet ? 16 : w * 0.24
-    const ph = pw * 2
-    const cx = w / 2 - pw / 2 - (t.tablet ? 9 : 5)
-    const cy = h / 2 - ph / 2 - (t.tablet ? 9 : 5)
-    island = { size: [pw, ph], r: pw / 2, at: [cx, cy] }
-    L.push([cx, cy + ph * 0.24, pw * 0.36], [cx, cy - ph * 0.24, pw * 0.36])
-  } else if (t.cams === 'col') {
-    const r = w * 0.075
-    for (let i = 0; i < 3; i++) L.push([w / 2 - 13, h / 2 - 14 - i * r * 2.75, r])
-  } else if (t.cams === 'bar') {
-    island = { size: [w + 1.2, 16], r: 7.5, at: [0, h / 2 - 30], bar: true }
-    L.push([w * 0.28, h / 2 - 30, 5.2], [w * 0.1, h / 2 - 30, 5.2], [-w * 0.1, h / 2 - 30, 3.8])
-  } else if (t.cams === 'ring') {
-    const R = t.tablet ? 22 : w * 0.3
-    const cx = t.tablet ? w / 2 - 30 : 0
-    const cy = h / 2 - (t.tablet ? 30 : w * 0.38)
-    island = { size: [R * 2, R * 2], r: R, at: [cx, cy], round: true }
-    const k = R * 0.45
-    L.push([cx - k, cy + k, R * 0.3], [cx + k, cy + k, R * 0.3], [cx - k, cy - k, R * 0.3], [cx + k, cy - k, R * 0.24])
-  } else {
-    L.push([w / 2 - 12, h / 2 - 12, 4.5])
+  let badge = null
+  switch (t.cams) {
+    case 'tri': {
+      // iPhone: pătrat de sticlă, trei lentile în triunghi, bliț și LiDAR în dreapta
+      const s = w * 0.5
+      const cx = w / 2 - s / 2 - 3.5
+      const cy = h / 2 - s / 2 - 3.5
+      island = { kind: 'box', size: [s, s], r: s * 0.26, at: [cx, cy] }
+      const k = s * 0.22
+      L.push([cx + k, cy + k, s * 0.17], [cx + k, cy - k, s * 0.17], [cx - k, cy, s * 0.17])
+      F.push([cx - k, cy + k, 1.9, 1])
+      D.push([cx - k, cy - k, 1.6, 1])
+      break
+    }
+    case 'duo': {
+      // iPhone 16: pastilă verticală, bliț în afara ei
+      const pw = T ? 16 : w * 0.22
+      const ph = pw * 2.05
+      const cx = w / 2 - pw / 2 - (T ? 9 : 6)
+      const cy = h / 2 - ph / 2 - (T ? 9 : 6)
+      island = { kind: 'box', size: [pw, ph], r: pw / 2, at: [cx, cy] }
+      L.push([cx, cy + ph * 0.25, pw * 0.33], [cx, cy - ph * 0.25, pw * 0.33])
+      F.push([cx - pw / 2 - 4.5, cy + ph * 0.25, 1.8, 0])
+      D.push([cx - pw / 2 - 4.5, cy - ph * 0.02, 0.7, 0])
+      break
+    }
+    case 'ultra': {
+      // Galaxy S25 Ultra: trei inele mari în coloană, periscopul, blițul și laserul alături
+      const x1 = w / 2 - 12.5
+      const x2 = w / 2 - 26
+      for (let i = 0; i < 3; i++) L.push([x1, h / 2 - 13 - i * 13.6, 5.3])
+      L.push([x2, h / 2 - 13, 4.2])
+      F.push([x2, h / 2 - 24.5, 1.9, 0])
+      D.push([x2, h / 2 - 30.5, 1.3, 0])
+      break
+    }
+    case 'col': {
+      // Galaxy S / A: trei inele separate, bliț lângă primul
+      const r = w * 0.068
+      for (let i = 0; i < 3; i++) L.push([w / 2 - 13, h / 2 - 14 - i * r * 2.85, r])
+      F.push([w / 2 - 13 - r * 2.5, h / 2 - 14, 1.6, 0])
+      break
+    }
+    case 'col2': {
+      // Galaxy Tab: două inele, bliț lateral
+      L.push([w / 2 - 12, h / 2 - 12, 4.6], [w / 2 - 12, h / 2 - 26, 4.6])
+      F.push([w / 2 - 22, h / 2 - 12, 1.8, 0])
+      break
+    }
+    case 'visor': {
+      // Pixel 9: vizorul plutitor, cu pastila neagră a lentilelor în stânga
+      const vw = w - 14
+      const vh = 19
+      const cy = h / 2 - 26
+      const iw = vw * 0.56
+      const ix = vw / 2 - iw / 2 - 3
+      island = { kind: 'visor', size: [vw, vh], r: vh / 2, at: [0, cy], inner: { size: [iw, vh - 6], at: [ix, cy] } }
+      L.push([ix + iw * 0.3, cy, 4.4], [ix, cy, 4.4], [ix - iw * 0.3, cy, 3.3])
+      F.push([ix - iw / 2 - 6, cy, 1.8, 1])
+      D.push([ix - iw / 2 - 11, cy, 0.8, 1])
+      break
+    }
+    case 'leica': {
+      // Xiaomi Ultra: disc mare central cu ramă argintie, patru lentile și punctul roșu
+      const R = w * 0.33
+      const cy = h / 2 - R - 9
+      island = { kind: 'disc', R, at: [0, cy], bezel: '#c9c8c4', face: '#121214' }
+      const k = R * 0.43
+      L.push([k, cy + k, R * 0.28], [-k, cy + k, R * 0.28], [k, cy - k, R * 0.28], [-k, cy - k, R * 0.3])
+      F.push([0, cy, 1.5, 1])
+      badge = { kind: 'leica', at: [0, cy - R * 0.84] }
+      break
+    }
+    case 'hassel': {
+      // OnePlus: cerc decalat spre stânga, trei lentile și logo H, bliț în afara cercului
+      const R = w * 0.25
+      const cx = w / 2 - R - 7
+      const cy = h / 2 - R - 8
+      island = { kind: 'disc', R, at: [cx, cy], bezel: t.frame, face: t.back }
+      const k = R * 0.42
+      L.push([cx + k, cy + k, R * 0.3], [cx - k, cy + k, R * 0.3], [cx + k, cy - k, R * 0.3])
+      badge = { kind: 'H', at: [cx - k, cy - k], r: R * 0.27 }
+      F.push([cx - R - 6, cy + k, 1.8, 0])
+      break
+    }
+    case 'sq': {
+      // Redmi / Xiaomi Pad: pătrat închis la culoare în colțul stâng-sus
+      const s = T ? 40 : w * 0.44
+      const cx = w / 2 - s / 2 - (T ? 10 : 5)
+      const cy = h / 2 - s / 2 - (T ? 10 : 5)
+      island = { kind: 'box', size: [s, s], r: s * 0.3, at: [cx, cy], dark: true }
+      if (T) L.push([cx + s * 0.18, cy + s * 0.18, s * 0.2])
+      else L.push([cx + s * 0.22, cy + s * 0.22, s * 0.19], [cx + s * 0.22, cy - s * 0.22, s * 0.14], [cx - s * 0.22, cy + s * 0.22, s * 0.14])
+      F.push([cx - s * 0.22, cy - s * 0.22, T ? 2.2 : 1.8, 1])
+      break
+    }
+    default:
+      L.push([w / 2 - 12, h / 2 - 12, T ? 4.2 : 4.5])
+      D.push([w / 2 - 12, h / 2 - 21, 0.7, 0])
   }
-  return { island, lenses: L }
+  return { island, lenses: L, flash: F, dots: D, badge }
 }
 
 export default function Phone({ theme = 'iphone', frame, back, wall }) {
@@ -83,19 +158,33 @@ export default function Phone({ theme = 'iphone', frame, back, wall }) {
   }, [w, h, d, r, bezel])
 
   const cam = useMemo(() => {
-    const { island, lenses } = cameraLayout(t)
-    const z0 = -d / 2 - (island ? 1.5 : 0)
-    // lentilele se văd din spate: oglindim x
+    const L = cameraLayout(t)
+    const is = L.island
+    const sb = -d / 2
+    // suprafața pe care stau lentilele: spatele sau fața insulei
+    const zt = !is ? sb : is.kind === 'disc' ? sb - 1.8 : is.kind === 'visor' ? sb - 2.5 : sb - 2
+    const zb = zt + 0.3
+    // privit din spate, +x al lumii e stânga privitorului: coordonatele trec direct
+    const at = (x, y, z, r, len) => [x, y, z, r, len]
+    const ext = (sw, sh, rr, depth, bev) => extrude(roundRect(sw - bev * 2, sh - bev * 2, Math.max(rr - bev, 0.2)), depth, bev, 3)
     return {
-      island,
-      z0,
-      disc: island?.round ? [[-island.at[0], island.at[1], -d / 2 - 0.75, island.r, 1.5]] : [],
-      rings: lenses.map(([x, y, rr]) => [-x, y, z0 - 0.8, rr + 1.1, 1.6]),
-      glass: lenses.map(([x, y, rr]) => [-x, y, z0 - 0.9, rr, 1.8]),
-      eye: lenses.map(([x, y, rr]) => [-x, y, z0 - 0.95, rr * 0.42, 1.9]),
-      flash: island && !island.bar ? [[-(island.at[0] - island.size[0] * 0.24), island.at[1] + island.size[1] * 0.3, z0 - 0.4, 1.8, 0.8]] : [[-(w / 2 - 24), h / 2 - 12, -d / 2 - 0.3, 1.8, 0.6]],
+      island: is,
+      zt,
+      islandGeo: is && is.kind !== 'disc' ? ext(is.size[0], is.size[1], is.r, 3, 0.6) : null,
+      innerGeo: is?.inner ? ext(is.inner.size[0], is.inner.size[1], is.inner.size[1] / 2, 0.8, 0.3) : null,
+      disc: is?.kind === 'disc' ? [at(is.at[0], is.at[1], sb - 0.9, is.R, 1.8)] : [],
+      bezel: is?.kind === 'disc' ? [at(is.at[0], is.at[1], sb - 0.8, is.R + 1.3, 1.6)] : [],
+      house: L.lenses.map(([x, y, r]) => at(x, y, zb - 0.7, r + 1.3, 1.4)),
+      black: L.lenses.map(([x, y, r]) => at(x, y, zb - 0.8, r + 0.5, 1.6)),
+      glass: L.lenses.map(([x, y, r]) => at(x, y, zb - 0.85, r, 1.7)),
+      eye: L.lenses.map(([x, y, r]) => at(x, y, zb - 0.9, r * 0.45, 1.8)),
+      hi: L.lenses.map(([x, y, r]) => at(x - r * 0.3, y + r * 0.3, zb - 0.92, r * 0.1, 1.84)),
+      flash: L.flash.map(([x, y, r, on]) => at(x, y, (on ? zt : sb) - 0.15, r, 0.4)),
+      dots: L.dots.map(([x, y, r, on]) => at(x, y, (on ? zt : sb) - 0.15, r, 0.4)),
+      red: L.badge?.kind === 'leica' ? [at(L.badge.at[0], L.badge.at[1], zt - 0.15, 1.7, 0.4)] : [],
+      badge: L.badge,
     }
-  }, [t, w, h, d])
+  }, [t, d])
 
   // grila difuzorului și portul, pe muchia de jos
   const grill = useMemo(() => {
@@ -118,11 +207,23 @@ export default function Phone({ theme = 'iphone', frame, back, wall }) {
           key: `phone-mark:${t.mark}:${t.back}`,
           w: 512,
           h: 128,
-          lines: [{ text: t.mark, x: 0.5, y: 0.52, size: t.mark.length === 1 ? 0.7 : 0.42, weight: t.mark.length === 1 ? 700 : 600, align: 'center', track: t.mark.length === 1 ? 0 : 10, color: lum(t.back) > 0.55 ? 'rgba(0,0,0,0.42)' : 'rgba(255,255,255,0.55)', font: FONT }],
+          lines: [{ text: t.mark, x: 0.5, y: 0.52, size: t.mark.length === 1 ? 0.7 : 0.42, weight: t.mark.length === 1 ? 700 : 600, align: 'center', track: t.mark.length === 1 ? 0 : 10, color: lum(t.lower ?? t.back) > 0.55 ? 'rgba(0,0,0,0.42)' : 'rgba(255,255,255,0.55)', font: FONT }],
         }),
         { transparent: true, roughness: 0.35 },
       )
     : null
+
+  const is = cam.island
+  const houseDark = ['visor', 'leica', 'sq'].includes(t.cams)
+  const lowerGeo = useMemo(() => (t.lower ? new THREE.ShapeGeometry(roundRect(w - 1, h * 0.62, r - 0.5), 24) : null), [t.lower, w, h, r])
+  const hMat =
+    cam.badge?.kind === 'H'
+      ? M.map(
+          'phone-hassel',
+          label({ key: 'phone-hassel', w: 128, h: 128, bg: '#0d0d0f', lines: [{ text: 'H', x: 0.5, y: 0.54, size: 0.5, weight: 700, align: 'center', color: '#e9e3d6', font: FONT }] }),
+          { roughness: 0.3 },
+        )
+      : null
 
   const side = w / 2 + 0.7
   return (
@@ -145,16 +246,35 @@ export default function Phone({ theme = 'iphone', frame, back, wall }) {
         </mesh>
       )}
 
+      {/* partea de jos în altă culoare (Xiaomi Ultra) */}
+      {lowerGeo && <mesh geometry={lowerGeo} material={M.plastic(t.lower, 0.7)} position={[0, -h / 2 + h * 0.31, -d / 2 - 0.035]} rotation-y={Math.PI} />}
+
       {/* insula camerelor */}
-      {cam.island && (cam.island.round ? (
-        <Cyls mat={islandMat} items={cam.disc} />
-      ) : (
-        <Box size={[cam.island.size[0], cam.island.size[1], 3]} r={cam.island.r} mat={cam.island.bar ? M.metal(t.frame, 0.3) : islandMat} position={[-cam.island.at[0], cam.island.at[1], -d / 2 - 0.5]} />
-      ))}
-      <Cyls mat={M.metal(cam.island?.bar ? '#1a1a1c' : t.frame, 0.25)} items={cam.rings} />
-      <Cyls mat={M.plastic('#060608', 0.05)} items={cam.glass} />
-      <Cyls mat={M.metal('#1c2433', 0.12)} items={cam.eye} />
-      <Cyls mat={M.plastic('#f3e6c8', 0.3)} items={cam.flash} />
+      {is?.kind === 'disc' && (
+        <>
+          <Cyls mat={M.metal(is.bezel, 0.22)} items={cam.bezel} />
+          <Cyls mat={gloss(is.face, 0.3, 0.05)} items={cam.disc} />
+        </>
+      )}
+      {cam.islandGeo && (
+        <mesh geometry={cam.islandGeo} material={is.kind === 'visor' ? M.metal(t.frame, 0.3) : is.dark ? gloss('#141417', 0.35, 0.1) : islandMat} position={[is.at[0], is.at[1], -d / 2 - 0.5]} />
+      )}
+      {cam.innerGeo && <mesh geometry={cam.innerGeo} material={gloss('#0b0b0d', 0.08, 0.1)} position={[is.inner.at[0], is.inner.at[1], -d / 2 - 2.1]} />}
+      <Cyls mat={M.metal(houseDark ? '#1d1d20' : t.frame, 0.25)} items={cam.house} />
+      <Cyls mat={M.plastic('#08080a', 0.35)} items={cam.black} />
+      <Cyls mat={M.plastic('#040406', 0.04)} items={cam.glass} />
+      <Cyls mat={M.metal('#1b2a44', 0.1)} items={cam.eye} />
+      <Cyls mat={M.plastic('#cfd9ee', 0.1)} items={cam.hi} />
+      {cam.flash.length > 0 && <Cyls mat={M.plastic('#f3e6c8', 0.3)} items={cam.flash} />}
+      {cam.dots.length > 0 && <Cyls mat={M.plastic('#0a0a0c', 0.2)} items={cam.dots} />}
+      {cam.red.length > 0 && <Cyls mat={M.plastic('#d0101a', 0.3)} items={cam.red} />}
+      {hMat && (
+        <mesh material={hMat} position={[cam.badge.at[0], cam.badge.at[1], cam.zt - 0.06]} rotation-y={Math.PI}>
+          <circleGeometry args={[cam.badge.r, 32]} />
+        </mesh>
+      )}
+      {/* creionul S Pen, pe muchia de jos */}
+      {t.spen && <Box size={[9, 1.2, d * 0.5]} r={0.4} mat={M.metal(t.frame, 0.35)} position={[-w / 2 + 14, -h / 2 - 0.4, 0]} />}
 
       {/* butoanele: volum în stânga, pornire în dreapta */}
       <Box size={[1.3, t.tablet ? 22 : 9, d * 0.36]} r={0.5} mat={frameMat} position={[-side, h / 2 - (t.tablet ? 40 : 36), 0]} />
