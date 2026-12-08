@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
-import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
+import { EffectComposer, Bloom, N8AO, Vignette } from '@react-three/postprocessing'
 import { easing } from 'maath'
 import * as THREE from 'three'
 import { useLocation } from 'react-router-dom'
@@ -252,7 +252,7 @@ function WallScroll({ active }) {
   return null
 }
 
-function Scene() {
+function Scene({ ao = true }) {
   const { pathname } = useLocation()
   const route = useMemo(() => parseRoute(pathname), [pathname])
   const size = useThree((s) => s.size)
@@ -300,6 +300,8 @@ function Scene() {
 
       {/* netezirea marginilor (MSAA) se face aici: fără ea, contururile ies în trepte */}
       <EffectComposer multisampling={8} disableNormalPass>
+        {/* umbrele de contact din adâncituri (ambient occlusion): rupturile, canelurile și obiectivele se citesc ca adâncime */}
+        {ao && <N8AO halfRes quality="performance" aoRadius={0.12} distanceFalloff={0.5} intensity={2.6} color="#000000" />}
         <Bloom mipmapBlur intensity={0.55} luminanceThreshold={0.98} luminanceSmoothing={0.1} radius={0.6} />
         <Vignette offset={0.3} darkness={0.6} />
       </EffectComposer>
@@ -311,6 +313,8 @@ export function Experience() {
   // rezoluția scade singură pe plăcile video slabe și urcă la loc când e loc
   const maxDpr = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1))
   const [dpr, setDpr] = useState(maxDpr)
+  // pe plăcile slabe renunțăm întâi la umbrele de contact (AO), apoi la rezoluție
+  const [ao, setAo] = useState(true)
   return (
     <Canvas
       className="stage"
@@ -321,8 +325,8 @@ export function Experience() {
       onPointerMissed={() => useShop.getState().setHovered(null)}
       aria-hidden="true"
     >
-      <PerformanceMonitor onDecline={() => setDpr(1.25)} onIncline={() => setDpr(maxDpr)} flipflops={3} onFallback={() => setDpr(1.25)} />
-      <Scene />
+      <PerformanceMonitor onDecline={() => (ao ? setAo(false) : setDpr(1.25))} onIncline={() => setDpr(maxDpr)} flipflops={3} onFallback={() => { setAo(false); setDpr(1.25) }} />
+      <Scene ao={ao} />
     </Canvas>
   )
 }

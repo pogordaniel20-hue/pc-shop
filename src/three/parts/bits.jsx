@@ -4,13 +4,14 @@ import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
-import { M, stack } from './kit'
+import { M, once, stack } from './kit'
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { reducedMotion } from '../layout'
 
 export function Box({ size, r = 0.6, mat, ...props }) {
   const rr = Math.min(r, ...size.map((s) => s / 2 - 0.01))
   return rr > 0.05 ? (
-    <RoundedBox args={size} radius={rr} smoothness={2} material={mat} {...props} />
+    <RoundedBox args={size} radius={rr} smoothness={3} material={mat} {...props} />
   ) : (
     <mesh material={mat} {...props}>
       <boxGeometry args={size} />
@@ -27,7 +28,7 @@ export function Stack({ geo, mat, count, step, axis = 'x', offset = [0, 0, 0], .
 // multe piese mărunte cu același material, într-un singur draw call:
 // items = [[x, y, z, w, h, d], …] pentru cutii; [[x, y, z, r, len], …] pentru cilindri culcați pe z
 const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1)
-const UNIT_CYL = new THREE.CylinderGeometry(1, 1, 1, 18).rotateX(Math.PI / 2)
+const UNIT_CYL = new THREE.CylinderGeometry(1, 1, 1, 40).rotateX(Math.PI / 2)
 function instanced(geo, mat, items, toScale) {
   const mesh = new THREE.InstancedMesh(geo, mat, items.length)
   const m = new THREE.Matrix4()
@@ -76,4 +77,61 @@ export function Fingers({ count, pitch, w = 0.6, h = 6, thick = 1.6, gap }) {
       })}
     </group>
   )
+}
+
+// ---------- obiectivul unei camere, cu înălțimi și adâncituri reale ----------
+// profil rotit în jurul axei (LatheGeometry): inelul metalic iese din suprafață cu o teșitură
+// pe muchia de sus, apoi coboară într-o adâncitură unde stă sticla bombată a lentilei
+const lensCache = new Map()
+function lensGeos(R, rin, h, recess) {
+  const key = [R, rin, h, recess].map((v) => v.toFixed(2)).join()
+  if (lensCache.has(key)) return lensCache.get(key)
+  const ch = Math.min(0.35, (R - rin) * 0.3) // teșitura
+  const ring = [
+    [R + 0.05, -0.02],
+    [R, h - ch],
+    [R - ch * 0.4, h - ch * 0.25],
+    [R - ch, h],
+    [rin + ch, h],
+    [rin + ch * 0.25, h - ch * 0.4],
+    [rin, h - ch],
+    [rin, h - recess],
+    [rin * 0.9, h - recess],
+  ].map(([x, y]) => new THREE.Vector2(x, y))
+  // sticla: o calotă joasă, sub muchia inelului
+  const dome = []
+  const base = h - recess + 0.05
+  for (let i = 0; i <= 10; i++) {
+    const a = (i / 10) * (Math.PI / 2)
+    dome.push(new THREE.Vector2(rin * 0.97 * Math.cos(a), base + Math.sin(a) * recess * 0.45))
+  }
+  dome.reverse()
+  const toZ = (g) => g.rotateX(-Math.PI / 2) // axa strungului (y) devine -z: obiectivul iese spre spate
+  const out = {
+    ring: toCreasedNormals(toZ(new THREE.LatheGeometry(ring, 64)), 0.6),
+    dome: toZ(new THREE.LatheGeometry(dome, 48)),
+    floor: toZ(new THREE.CircleGeometry(rin * 0.97, 48).rotateX(-Math.PI / 2).translate(0, h - recess + 0.02, 0)),
+    eye: toZ(new THREE.RingGeometry(rin * 0.22, rin * 0.5, 48).rotateX(-Math.PI / 2).translate(0, h - recess + 0.04, 0)),
+  }
+  lensCache.set(key, out)
+  return out
+}
+const lensGlassMat = () =>
+  once('m:lens-glass', () => new THREE.MeshPhysicalMaterial({ color: '#05070c', roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.55 }))
+const lensFloorMat = () => once('m:lens-floor', () => new THREE.MeshStandardMaterial({ color: '#020203', roughness: 0.6 }))
+const lensEyeMat = () => once('m:lens-eye', () => new THREE.MeshStandardMaterial({ color: '#203258', roughness: 0.15, metalness: 0.9 }))
+
+// lens: [x, y, R (raza exterioară), rin (raza sticlei), h (cât iese), recess (cât e de adâncă)]
+export function Lenses({ items, z, ringMat }) {
+  return items.map(([x, y, R, rin, h, recess], i) => {
+    const g = lensGeos(R, rin, h, recess)
+    return (
+      <group key={i} position={[x, y, z]}>
+        <mesh geometry={g.ring} material={ringMat} />
+        <mesh geometry={g.floor} material={lensFloorMat()} />
+        <mesh geometry={g.eye} material={lensEyeMat()} />
+        <mesh geometry={g.dome} material={lensGlassMat()} />
+      </group>
+    )
+  })
 }

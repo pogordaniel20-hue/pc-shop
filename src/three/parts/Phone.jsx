@@ -4,7 +4,7 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { FONT, M, extrude, label, planarUV, roundRect } from './kit'
-import { Box, Boxes, Cyls } from './bits'
+import { Box, Boxes, Cyls, Lenses } from './bits'
 import { glassBlack, gloss, phoneScreen } from './screens'
 
 // cams: tri = pătrat iPhone, duo = pastilă verticală, ultra = Galaxy Ultra, col / col2 = inele separate,
@@ -163,7 +163,6 @@ export default function Phone({ theme = 'iphone', frame, back, wall }) {
     const sb = -d / 2
     // suprafața pe care stau lentilele: spatele sau fața insulei
     const zt = !is ? sb : is.kind === 'disc' ? sb - 1.8 : is.kind === 'visor' ? sb - 2.5 : sb - 2
-    const zb = zt + 0.3
     // privit din spate, +x al lumii e stânga privitorului: coordonatele trec direct
     const at = (x, y, z, r, len) => [x, y, z, r, len]
     const ext = (sw, sh, rr, depth, bev) => extrude(roundRect(sw - bev * 2, sh - bev * 2, Math.max(rr - bev, 0.2)), depth, bev, 3)
@@ -174,11 +173,8 @@ export default function Phone({ theme = 'iphone', frame, back, wall }) {
       innerGeo: is?.inner ? ext(is.inner.size[0], is.inner.size[1], is.inner.size[1] / 2, 0.8, 0.3) : null,
       disc: is?.kind === 'disc' ? [at(is.at[0], is.at[1], sb - 0.9, is.R, 1.8)] : [],
       bezel: is?.kind === 'disc' ? [at(is.at[0], is.at[1], sb - 0.8, is.R + 1.3, 1.6)] : [],
-      house: L.lenses.map(([x, y, r]) => at(x, y, zb - 0.7, r + 1.3, 1.4)),
-      black: L.lenses.map(([x, y, r]) => at(x, y, zb - 0.8, r + 0.5, 1.6)),
-      glass: L.lenses.map(([x, y, r]) => at(x, y, zb - 0.85, r, 1.7)),
-      eye: L.lenses.map(([x, y, r]) => at(x, y, zb - 0.9, r * 0.45, 1.8)),
-      hi: L.lenses.map(([x, y, r]) => at(x - r * 0.3, y + r * 0.3, zb - 0.92, r * 0.1, 1.84)),
+      // [x, y, raza inelului, raza sticlei, cât iese, cât e de adâncă]
+      lens: L.lenses.map(([x, y, r]) => [x, y, r + 1.3, r + 0.1, 1.5, 0.9]),
       flash: L.flash.map(([x, y, r, on]) => at(x, y, (on ? zt : sb) - 0.15, r, 0.4)),
       dots: L.dots.map(([x, y, r, on]) => at(x, y, (on ? zt : sb) - 0.15, r, 0.4)),
       red: L.badge?.kind === 'leica' ? [at(L.badge.at[0], L.badge.at[1], zt - 0.15, 1.7, 0.4)] : [],
@@ -260,11 +256,7 @@ export default function Phone({ theme = 'iphone', frame, back, wall }) {
         <mesh geometry={cam.islandGeo} material={is.kind === 'visor' ? M.metal(t.frame, 0.3) : is.dark ? gloss('#141417', 0.35, 0.1) : islandMat} position={[is.at[0], is.at[1], -d / 2 - 0.5]} />
       )}
       {cam.innerGeo && <mesh geometry={cam.innerGeo} material={gloss('#0b0b0d', 0.08, 0.1)} position={[is.inner.at[0], is.inner.at[1], -d / 2 - 2.1]} />}
-      <Cyls mat={M.metal(houseDark ? '#1d1d20' : t.frame, 0.25)} items={cam.house} />
-      <Cyls mat={M.plastic('#08080a', 0.35)} items={cam.black} />
-      <Cyls mat={M.plastic('#040406', 0.04)} items={cam.glass} />
-      <Cyls mat={M.metal('#1b2a44', 0.1)} items={cam.eye} />
-      <Cyls mat={M.plastic('#cfd9ee', 0.1)} items={cam.hi} />
+      <Lenses items={cam.lens} z={cam.zt + 0.05} ringMat={M.metal(houseDark ? '#1d1d20' : t.frame, 0.24)} />
       {cam.flash.length > 0 && <Cyls mat={M.plastic('#f3e6c8', 0.3)} items={cam.flash} />}
       {cam.dots.length > 0 && <Cyls mat={M.plastic('#0a0a0c', 0.2)} items={cam.dots} />}
       {cam.red.length > 0 && <Cyls mat={M.plastic('#d0101a', 0.3)} items={cam.red} />}
@@ -390,10 +382,8 @@ export function IPhonePro({ size = 'max', color = 'deepblue' }) {
     return [at(16.4, 14.7), at(16.4, 36), at(36, 25.4)]
   }, [w, h, k])
   const back = -d / 2 - plT // fața platoului
-  const housings = useMemo(() => lenses.map(([x, y]) => [x, y, back - 1.2, 8.4 * k, 2.4]), [lenses, back, k])
-  const blackRing = useMemo(() => lenses.map(([x, y]) => [x, y, back - 1.3, 7 * k, 2.6]), [lenses, back, k])
-  const lensGlass = useMemo(() => lenses.map(([x, y]) => [x, y, back - 1.35, 4.6 * k, 2.7]), [lenses, back, k])
-  const lensEye = useMemo(() => lenses.map(([x, y]) => [x, y, back - 1.4, 2.2 * k, 2.8]), [lenses, back, k])
+  // obiectivele: inel de aluminiu care iese 1,9 mm din platou, sticla stă cu 1,1 mm mai jos de muchie
+  const lensItems = useMemo(() => lenses.map(([x, y]) => [x, y, 8.4 * k, 6.3 * k, 1.9, 1.1]), [lenses, k])
   const flash = useMemo(() => [[w / 2 - 64.5 * k, h / 2 - 14 * k, back - 0.2, 3.6 * k, 0.6]], [w, h, k, back])
   const lidar = useMemo(() => [[w / 2 - 64 * k, h / 2 - 36 * k, back - 0.2, 3.3 * k, 0.6]], [w, h, k, back])
   const mic = useMemo(() => [[w / 2 - 63 * k, h / 2 - 25.5 * k, back - 0.1, 0.55, 0.4]], [w, h, k, back])
@@ -426,10 +416,7 @@ export function IPhonePro({ size = 'max', color = 'deepblue' }) {
       </mesh>
 
       {/* camerele: inel gros din aluminiu, inel negru, sticla lentilei și pupila albăstruie */}
-      <Cyls mat={M.metal(C.ring, 0.26)} items={housings} />
-      <Cyls mat={M.plastic('#07080b', 0.1)} items={blackRing} />
-      <Cyls mat={gloss('#0b0f1a', 0.05, 0.4)} items={lensGlass} />
-      <Cyls mat={M.metal('#2a3a66', 0.08)} items={lensEye} />
+      <Lenses items={lensItems} z={back + 0.05} ringMat={M.metal(C.ring, 0.24)} />
       <Cyls mat={M.plastic('#f2ead8', 0.25)} items={flash} />
       <Cyls mat={M.plastic('#0a0a0c', 0.2)} items={lidar} />
       <Cyls mat={M.plastic('#050505', 0.6)} items={mic} />

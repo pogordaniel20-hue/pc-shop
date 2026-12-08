@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { easing } from 'maath'
 import * as THREE from 'three'
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { PartModel, fitScale, knownBounds, measure } from './parts'
 import { drag, reducedMotion } from './layout'
 
@@ -108,7 +109,7 @@ function useBackTexture(w, h, label, hi = false) {
         if (label.brand) {
           // rândul 1: MARCA (alb) și tipul piesei (gri), rândul 2: modelul, rândul 3: preț și stoc
           g.textAlign = 'left'
-          g.letterSpacing = `${px(0.006)}px`
+          g.letterSpacing = "0px"
           g.font = `600 ${px(0.09)}px ${SANS}`
           g.fillStyle = '#a8a8ad'
           g.fillText(label.brand, left, c.height * 0.28)
@@ -175,7 +176,7 @@ export function useNicheMaterials(w, h, label, labelH = 0.44, hi = false) {
         this.led.color.set('#f4f6fa').multiplyScalar(k * glow * 1.15)
         // inelul platanului: alb în repaus, portocaliu când piesa e sub mouse sau aleasă
         const hot = Math.min(1, Math.max(0, (glow - 0.7) / 0.7))
-        this.rim.color.set('#ffffff').lerp(ORANGE, hot).multiplyScalar(k * glow * 0.9)
+        this.rim.color.set('#ffffff').lerp(ORANGE, hot).multiplyScalar(k * (0.1 + hot * 0.85))
       },
     }),
     [map, lipMap, labelH],
@@ -202,7 +203,7 @@ export function NicheBox({ w, h, d, mats }) {
   )
 }
 
-// platanul: disc negru satinat cu un inel cald pe margine și o umbră moale sub produs
+// umbra moale de sub produs, pe fața platanului
 const shadowTex = (() => {
   if (typeof document === 'undefined') return null
   const c = document.createElement('canvas')
@@ -215,20 +216,51 @@ const shadowTex = (() => {
   g.fillRect(0, 0, 128, 128)
   return new THREE.CanvasTexture(c)
 })()
-const plinthMat = new THREE.MeshStandardMaterial({ color: '#141415', metalness: 0.6, roughness: 0.35 })
+// platanul, ca un suport de expoziție strunjit: talpă retrasă, flanc ușor înclinat, muchie
+// de sus rotunjită care prinde lumina, un canal fin la 90% din rază și fața de sus din
+// cauciuc mat. Profilul e unul singur, rotit (LatheGeometry), deci muchiile sunt curate.
+const plinthMat = new THREE.MeshPhysicalMaterial({ color: '#2a2a2e', metalness: 1, roughness: 0.32, clearcoat: 0.4, clearcoatRoughness: 0.25 })
+const topMat = new THREE.MeshStandardMaterial({ color: '#0f0f11', metalness: 0, roughness: 0.92 })
 const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, toneMapped: false })
+const plinthGeos = new Map()
+function plinthGeo(r) {
+  const key = r.toFixed(3)
+  if (plinthGeos.has(key)) return plinthGeos.get(key)
+  const H = 0.075
+  const P = []
+  // talpa retrasă (umbră sub suport), flancul care se lărgește spre sus
+  P.push([r * 0.9, -H], [r * 0.93, -H + 0.004], [r * 0.985, -H * 0.45])
+  // muchia rotunjită de sus: un sfert de cerc de rază mică
+  const e = 0.014
+  for (let i = 0; i <= 6; i++) {
+    const t = (i / 6) * (Math.PI / 2)
+    P.push([r - e + Math.cos(t) * e, -e + Math.sin(t) * e])
+  }
+  // fața de sus până la canal, canalul (0,6 mm la scară) și buza interioară
+  P.push([r * 0.915, 0], [r * 0.91, -0.006], [r * 0.895, -0.006], [r * 0.89, -0.001], [r * 0.885, -0.001])
+  const body = new THREE.LatheGeometry(
+    P.map(([x, y]) => new THREE.Vector2(x, y)),
+    96,
+  )
+  const out = {
+    body: toCreasedNormals(body, 0.5),
+    top: new THREE.CircleGeometry(r * 0.886, 72).rotateX(-Math.PI / 2).translate(0, -0.001, 0),
+    groove: new THREE.RingGeometry(r * 0.896, r * 0.909, 96).rotateX(-Math.PI / 2).translate(0, -0.0055, 0),
+  }
+  plinthGeos.set(key, out)
+  return out
+}
 
 export function Plinth({ r, rim, ...props }) {
+  const g = plinthGeo(r)
   return (
     <group {...props}>
-      <mesh material={plinthMat} position-y={-0.025}>
-        <cylinderGeometry args={[r, r * 1.02, 0.05, 64]} />
-      </mesh>
-      <mesh material={rim} position-y={0.006} rotation-x={-Math.PI / 2}>
-        <ringGeometry args={[r * 0.985, r * 1.005, 96]} />
-      </mesh>
-      <mesh material={shadowMat} position-y={0.004} rotation-x={-Math.PI / 2}>
-        <circleGeometry args={[r * 0.8, 48]} />
+      <mesh geometry={g.body} material={plinthMat} />
+      <mesh geometry={g.top} material={topMat} />
+      {/* lumina din canal: abia vizibilă în repaus, caldă când piesa e sub mouse sau aleasă */}
+      <mesh geometry={g.groove} material={rim} />
+      <mesh material={shadowMat} position-y={0.002} rotation-x={-Math.PI / 2}>
+        <circleGeometry args={[r * 0.7, 48]} />
       </mesh>
     </group>
   )

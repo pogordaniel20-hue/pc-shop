@@ -2,6 +2,7 @@
 // (PCB cu trasee, metal periat, gravuri laser, etichete) și geometrii refolosite
 // (palete de ventilator, profile rotunjite). Unitatea de lucru: 1 = 1 mm; scena scalează la final.
 import * as THREE from 'three'
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 /* ---------- utilitare ---------- */
 
@@ -271,7 +272,9 @@ export function extrude(shape, depth, bevel = 0.6, segments = 3) {
     curveSegments: 32,
   })
   g.translate(0, 0, -core / 2)
-  return g
+  // ExtrudeGeometry dă fiecărui triunghi normala lui: colțurile rotunjite și teșiturile ies în fațete.
+  // Normalele „cu muchii”: netede peste curburi (sub 40°), tăioase doar pe muchiile adevărate
+  return toCreasedNormals(g, 0.7)
 }
 
 // UV-uri planare pe XY, potrivite pe un dreptunghi w × h (texturi pe fețe extrudate)

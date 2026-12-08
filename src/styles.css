@@ -2712,3 +2712,103 @@ html.is-ready .boot {
     min-width: 640px;
   }
 }
+
+/* ---------- curățenie de „aspect generat”: fără glow, fără etichete cu majuscule, raze după mărime ---------- */
+/* etichetele: litere normale, fără spațiere largă */
+.eyebrow,
+.pd-hero-kind,
+.pd-brand,
+.compat h2,
+.rail-title,
+.boot-text {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.eyebrow {
+  font-size: 13px;
+  gap: 10px;
+}
+.eyebrow-line {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink-48);
+}
+.rail-title {
+  font-size: 13px;
+  color: var(--ink-48);
+}
+.compat h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+/* nimic nu strălucește: adâncimea vine din suprafețe și linii fine */
+.logo-mark,
+.chip-bg,
+.wall-scrollbar span,
+.dot,
+.stock.is-low .dot,
+.rail-item.is-on .rail-mark {
+  box-shadow: none;
+}
+/* butonul principal: alb plin, fără gradient și fără halou */
+.cta {
+  border-radius: 12px;
+  background: #f2f2f3;
+  box-shadow: none;
+}
+.cta:hover {
+  background: #ffffff;
+}
+.buy-now,
+.cmp-go,
+.cmp-add {
+  border-radius: 12px;
+}
+.pill,
+.pill.variant {
+  border-radius: 10px;
+}
+.more {
+  border-radius: 10px;
+}
+/* cifrele de sub siglă: un rând de text liniștit, nu o capsulă de sticlă */
+.stats {
+  gap: 20px;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.stats div {
+  padding: 0;
+}
+.stats div + div {
+  border-left: 0;
+}
+.stats dd {
+  font-weight: 500;
+}
+/* garanțiile: o listă simplă, cu iconițe în culoarea textului */
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.trust li {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 13px;
+}
+.trust svg {
+  color: var(--ink-48);
+}
+.pd-hero-brand {
+  font-weight: 600;
+}

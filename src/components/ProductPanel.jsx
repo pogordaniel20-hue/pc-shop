@@ -64,7 +64,7 @@ export function ProductPanel() {
             aria-hidden="true"
           >
             <p className="pd-hero-kind">
-              {kind} <span>· {p.code}</span>
+              {kind}
             </p>
             <p className="pd-hero-brand">{p.brand}</p>
             <p className="pd-hero-name">{p.name}</p>

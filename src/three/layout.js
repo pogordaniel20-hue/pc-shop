@@ -61,6 +61,8 @@ export const bundleArea = () => {
 
 // rotirea cu mouse-ul a produsului deschis: unghi acumulat, viteză pentru inerție
 export const drag = { x: 0, v: 0, down: false }
+// în dezvoltare: rotirea se poate seta din consolă, pentru verificat modelele din toate unghiurile
+if (import.meta.env.DEV) window.__drag = drag
 
 // derularea peretelui: target vine din rotiță/deget/tastatură, scroll îl urmează lin
 export const view = { scroll: 0, target: 0, max: 0, pxToWorld: 0.01 }

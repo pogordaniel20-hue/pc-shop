@@ -189,9 +189,9 @@ export function WallOverlay() {
     <motion.section className="wall-ui" {...fadeIn}>
       <div className="wall-head">
         <p className="eyebrow">
-          <span>Showroom 3D</span>
+          <span>Showroom 3D de tehnică</span>
           <span className="eyebrow-line" aria-hidden="true" />
-          <span>PC · laptop · telefon</span>
+          <span>livrare în 24 h în toată Moldova</span>
         </p>
         {onlyFav || query || brand !== 'all' ? (
           <h1>{onlyFav ? 'Favoritele tale' : query ? `„${query}”` : `Toate produsele ${brand}`}</h1>
