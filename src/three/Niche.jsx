@@ -1,7 +1,7 @@
 // Piesele vitrinei: peretele cu goluri, nișa întunecată cu lumină caldă de sus,
 // platanul pe care stă produsul și rotirea lui (singură pe raft, cu mouse-ul în detaliu).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { easing } from 'maath'
 import * as THREE from 'three'
 import { PartModel, fitScale, knownBounds, measure } from './parts'
@@ -65,7 +65,7 @@ function useBackTexture(w, h, label) {
   const tex = useMemo(() => {
     // fundul e la fel în toate nișele: o singură textură
     if (!label && shared.has(`${w}x${h}`)) return shared.get(`${w}x${h}`)
-    const ppu = label ? 900 : 300
+    const ppu = label ? 480 : 200
     const c = document.createElement('canvas')
     c.width = Math.round(w * ppu)
     c.height = Math.round(h * ppu)
@@ -234,17 +234,60 @@ export function Plinth({ r, rim, ...props }) {
 // produsul pe platan: se rotește încet pe raft, mai repede la hover; selectat, vine în față,
 // crește și ascultă de tragerea cu mouse-ul (drag), cu inerție
 const TAU = Math.PI * 2
+
+// coada de montare: cel mult un model nou pe cadru, ca un filtru sau o sortare nouă
+// să nu înghețe pagina construind zece modele deodată
+const mountQueue = []
+let pumping = false
+function enqueueMount(job) {
+  mountQueue.push(job)
+  if (pumping) return
+  pumping = true
+  const step = () => {
+    let job = mountQueue.shift()
+    while (job && job.dead) job = mountQueue.shift()
+    job?.run()
+    if (mountQueue.length) requestAnimationFrame(step)
+    else pumping = false
+  }
+  requestAnimationFrame(step)
+}
 const FRONT_ANGLE = -0.4
 
 export function Spinner({ id, w, h, r, active, selected, phase = 0, room }) {
   const ref = useRef()
   const inner = useRef()
   const st = useRef({ spin: phase, act: 0, sel: 0 })
+  const gl = useThree((x) => x.gl)
+  const camera = useThree((x) => x.camera)
+  const scene = useThree((x) => x.scene)
+  // modelul se construiește la rândul lui în coadă, apoi shaderele se compilează în fundal
+  // și abia după aceea apare: fără blocaje la filtrare, sortare sau „mai multe”
+  const [go, setGo] = useState(false)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const job = { dead: false, run: () => setGo(true) }
+    enqueueMount(job)
+    return () => {
+      job.dead = true
+    }
+  }, [])
   // mărimea reală se măsoară după primul render al modelului
   const [b, setB] = useState(() => knownBounds(id))
   useLayoutEffect(() => {
-    if (!b && inner.current) setB(measure(id, inner.current))
-  }, [b, id])
+    if (go && !b && inner.current) setB(measure(id, inner.current))
+  }, [go, b, id])
+  useEffect(() => {
+    if (!go || ready || !inner.current) return
+    let alive = true
+    const done = () => alive && setReady(true)
+    const p = gl.compileAsync ? gl.compileAsync(inner.current, camera, scene) : null
+    if (p) p.then(done, done)
+    else done()
+    return () => {
+      alive = false
+    }
+  }, [go, ready, gl, camera, scene])
   const s = useMemo(() => (b ? fitScale(b.size, w, h, r) : 0), [b, w, h, r])
   // cât poate crește în detaliu fără să iasă din nișă (room = [lățime, înălțime] libere)
   const grow = useMemo(() => {
@@ -255,6 +298,7 @@ export function Spinner({ id, w, h, r, active, selected, phase = 0, room }) {
     const k = st.current
     const g = ref.current
     if (!g || !b) return
+    g.visible = ready
     const grab = selected && drag.down
     // la deschidere produsul se întoarce întâi cu fața, apoi continuă rotirea lentă
     if (selected && !k.was) {
@@ -282,7 +326,7 @@ export function Spinner({ id, w, h, r, active, selected, phase = 0, room }) {
     <group ref={ref} scale={0.0001}>
       {/* modelul, mutat cu centrul în origine */}
       <group ref={inner} position={b ? [-b.center.x, -b.center.y, -b.center.z] : [0, 0, 0]}>
-        <PartModel id={id} />
+        {go && <PartModel id={id} />}
       </group>
     </group>
   )

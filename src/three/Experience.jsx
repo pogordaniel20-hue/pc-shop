@@ -1,8 +1,8 @@
 // Scena unică, care rămâne montată între pagini: ruta decide doar unde zboară camera.
 // Așa trecerea de la perete la produs e un singur zbor continuu, ca în showroom-ul din video.
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { AdaptiveDpr } from '@react-three/drei'
+import { PerformanceMonitor } from '@react-three/drei'
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
 import { easing } from 'maath'
 import * as THREE from 'three'
@@ -300,17 +300,19 @@ function Scene() {
 }
 
 export function Experience() {
+  // rezoluția scade singură pe plăcile video slabe și urcă la loc când e loc
+  const [dpr, setDpr] = useState(() => Math.min(1.5, window.devicePixelRatio || 1))
   return (
     <Canvas
       className="stage"
-      dpr={[1, 1.5]}
+      dpr={dpr}
       gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
       style={{ touchAction: 'pan-y' }}
       camera={{ fov: FOV, near: 0.1, far: 120, position: [0, 0, 20] }}
       onPointerMissed={() => useShop.getState().setHovered(null)}
       aria-hidden="true"
     >
-      <AdaptiveDpr pixelated={false} />
+      <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(Math.min(1.5, window.devicePixelRatio || 1))} flipflops={3} onFallback={() => setDpr(1)} />
       <Scene />
     </Canvas>
   )
