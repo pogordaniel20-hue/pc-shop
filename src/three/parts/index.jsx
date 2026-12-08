@@ -11,7 +11,7 @@ import Cooler from './Cooler'
 import AIO from './AIO'
 import PSU from './PSU'
 import Case from './Case'
-import Phone from './Phone'
+import Phone, { IPhonePro } from './Phone'
 import Laptop from './Laptop'
 import Watch from './Watch'
 import { Earbuds, Headphones } from './Audio'
@@ -53,7 +53,7 @@ const MODELS = {
 // piesele din stocul extins își spun seria în catalog (look = [tip, parametri])
 const KINDS = {
   gpu: GPU, cpu: CPU, ram: RAM, ssd: SSD, board: Board, cooler: Cooler, aio: AIO, psu: PSU, case: Case,
-  phone: Phone, laptop: Laptop, watch: Watch, headphones: Headphones, earbuds: Earbuds,
+  phone: Phone, iphonepro: IPhonePro, laptop: Laptop, watch: Watch, headphones: Headphones, earbuds: Earbuds,
   mouse: Mouse, keyboard: Keyboard, monitor: Monitor, charger: Charger, powerbank: PowerBank,
 }
 const modelOf = (id) => {

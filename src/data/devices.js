@@ -8,6 +8,27 @@ const cfg = (...vals) => ({ label: 'Configurație', values: vals.map(([v, d]) =>
 export const devices = [
   /* ---------- telefoane ---------- */
   {
+    id: 'iphone-17-pro-max', cat: 'phone', brand: 'Apple', stock: 9, for: ['phone'], year: 2025, look: ['iphonepro', { size: 'max', color: 'deepblue' }],
+    name: 'iPhone 17 Pro Max, Deep Blue', price: 29990,
+    line: 'Corp unibody din aluminiu, platou de camere pe toată lățimea și trei camere de 48 MP.',
+    option: mem('256 GB', ['512 GB', 5000], ['1 TB', 10000], ['2 TB', 20000]),
+    specs: [['Ecran', '6,9″ OLED ProMotion, 3 000 niți'], ['Procesor', 'Apple A19 Pro'], ['Camere', '3 × 48 MP, zoom optic 8×'], ['Baterie', 'până la 39 h video']],
+  },
+  {
+    id: 'iphone-17-pro-max-orange', cat: 'phone', brand: 'Apple', stock: 5, for: ['phone'], year: 2025, look: ['iphonepro', { size: 'max', color: 'orange' }],
+    name: 'iPhone 17 Pro Max, Cosmic Orange', price: 29990,
+    line: 'Același Pro Max, în portocaliul cosmic, culoarea nouă a seriei.',
+    option: mem('256 GB', ['512 GB', 5000], ['1 TB', 10000]),
+    specs: [['Ecran', '6,9″ OLED ProMotion, 3 000 niți'], ['Procesor', 'Apple A19 Pro'], ['Camere', '3 × 48 MP, zoom optic 8×'], ['Baterie', 'până la 39 h video']],
+  },
+  {
+    id: 'iphone-17-pro', cat: 'phone', brand: 'Apple', stock: 12, for: ['phone'], year: 2025, look: ['iphonepro', { size: 'pro', color: 'silver' }],
+    name: 'iPhone 17 Pro, Silver', price: 25990,
+    line: 'Toată puterea A19 Pro și camerele de 48 MP, într-un format de 6,3″.',
+    option: mem('256 GB', ['512 GB', 5000], ['1 TB', 10000]),
+    specs: [['Ecran', '6,3″ OLED ProMotion, 3 000 niți'], ['Procesor', 'Apple A19 Pro'], ['Camere', '3 × 48 MP, zoom optic 8×'], ['Baterie', 'până la 33 h video']],
+  },
+  {
     id: 'iphone-16-pro', cat: 'phone', brand: 'Apple', stock: 14, for: ['phone'], year: 2024, look: ['phone', { theme: 'iphone' }],
     name: 'iPhone 16 Pro, Desert Titanium', price: 24990,
     line: 'Ramă de titan, cip A18 Pro și o cameră de 48 MP care filmează 4K la 120 de cadre pe secundă.',

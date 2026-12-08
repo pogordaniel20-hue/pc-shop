@@ -172,3 +172,215 @@ function lum(hex) {
   const n = parseInt(hex.slice(1), 16)
   return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255
 }
+
+/* ---------- iPhone 17 Pro / Pro Max: corp unibody din aluminiu, platou de camere pe toată lățimea ---------- */
+
+// culorile reale: corpul anodizat și panoul de sticlă mată de pe spate (puțin mai deschis)
+const PRO_COLORS = {
+  deepblue: { body: '#2b3550', glass: '#3a4562', logo: '#222b42', ring: '#232c44' },
+  orange: { body: '#d0612a', glass: '#dd7a45', logo: '#b9521f', ring: '#b8541f' },
+  silver: { body: '#d7d8d6', glass: '#e6e6e3', logo: '#c4c5c2', ring: '#bdbebc' },
+}
+const PRO_SIZES = {
+  max: { w: 78, h: 163.4, d: 8.75, r: 13.5 },
+  pro: { w: 71.9, h: 150, d: 8.75, r: 12.5 },
+}
+
+// dreptunghi cu raze diferite sus și jos (platoul: sus urmează colțurile corpului)
+function plateauShape(w, h, rTop, rBot) {
+  const s = new THREE.Shape()
+  const x = -w / 2
+  const y = -h / 2
+  s.moveTo(x + rBot, y)
+  s.lineTo(x + w - rBot, y)
+  s.quadraticCurveTo(x + w, y, x + w, y + rBot)
+  s.lineTo(x + w, y + h - rTop)
+  s.quadraticCurveTo(x + w, y + h, x + w - rTop, y + h)
+  s.lineTo(x + rTop, y + h)
+  s.quadraticCurveTo(x, y + h, x, y + h - rTop)
+  s.lineTo(x, y + rBot)
+  s.quadraticCurveTo(x, y, x + rBot, y)
+  return s
+}
+
+// fundalul din poza oficială: panglici negre lucioase cu reflexe albe, portocalii și albastre
+function ribbonWallpaper(key, w, h) {
+  const tex = label({
+    key: `scr:ribbons:${key}`,
+    w,
+    h,
+    draw: (g) => {
+      g.fillStyle = '#000'
+      g.fillRect(0, 0, w, h)
+      const lw = w * 0.085
+      const paths = [
+        (p) => p.roundRect(w * 0.06, h * 0.035, w * 0.88, h * 0.93, w * 0.16),
+        (p) => p.roundRect(w * 0.2, h * 0.09, w * 0.68, h * 0.27, w * 0.1),
+        (p) => {
+          p.moveTo(w * 0.94, h * 0.41)
+          p.lineTo(w * 0.42, h * 0.41)
+          p.quadraticCurveTo(w * 0.3, h * 0.41, w * 0.3, h * 0.47)
+          p.quadraticCurveTo(w * 0.3, h * 0.53, w * 0.42, h * 0.53)
+          p.lineTo(w * 0.72, h * 0.53)
+          p.quadraticCurveTo(w * 0.82, h * 0.53, w * 0.82, h * 0.6)
+          p.lineTo(w * 0.82, h * 0.66)
+        },
+        (p) => p.roundRect(w * 0.12, h * 0.7, w * 0.62, h * 0.2, w * 0.1),
+      ]
+      const tube = (draw) => {
+        // tub lucios: contur deschis lat, apoi miez negru, apoi o linie fină de reflex
+        for (const [width, color, blur] of [
+          [lw, '#7d869a', w * 0.035],
+          [lw * 0.8, '#05060a', 0],
+          [lw * 0.05, 'rgba(255,255,255,0.5)', w * 0.006],
+        ]) {
+          g.save()
+          g.beginPath()
+          draw(g)
+          g.lineWidth = width
+          g.lineCap = 'round'
+          g.lineJoin = 'round'
+          g.strokeStyle = color
+          g.shadowColor = color
+          g.shadowBlur = blur
+          g.stroke()
+          g.restore()
+        }
+      }
+      paths.forEach(tube)
+      // reflexele colorate peste panglici
+      g.save()
+      g.globalCompositeOperation = 'source-atop'
+      const warm = g.createLinearGradient(0, h * 0.52, 0, h * 0.82)
+      warm.addColorStop(0, 'rgba(255,138,61,0)')
+      warm.addColorStop(0.5, 'rgba(255,120,40,0.6)')
+      warm.addColorStop(1, 'rgba(255,138,61,0)')
+      g.fillStyle = warm
+      g.fillRect(0, 0, w, h)
+      const cool = g.createLinearGradient(0, h * 0.02, 0, h * 0.4)
+      cool.addColorStop(0, 'rgba(90,120,200,0)')
+      cool.addColorStop(0.5, 'rgba(110,140,220,0.45)')
+      cool.addColorStop(1, 'rgba(90,120,200,0)')
+      g.fillStyle = cool
+      g.fillRect(0, 0, w, h)
+      g.restore()
+    },
+  })
+  return M.glow(`scr:ribbons:${key}`, { emissiveMap: tex, emissiveIntensity: 0.8 })
+}
+
+// sigla de pe panoul de sticlă: un măr desenat din curbe, mai lucios decât sticla mată
+function appleLogo(key, color) {
+  const tex = label({
+    key: `apple-logo:${key}`,
+    w: 256,
+    h: 300,
+    draw: (g, w, h) => {
+      g.fillStyle = color
+      g.beginPath()
+      g.moveTo(w * 0.5, h * 0.33)
+      g.bezierCurveTo(w * 0.34, h * 0.24, w * 0.08, h * 0.28, w * 0.08, h * 0.55)
+      g.bezierCurveTo(w * 0.08, h * 0.8, w * 0.25, h * 0.98, w * 0.36, h * 0.97)
+      g.bezierCurveTo(w * 0.44, h * 0.96, w * 0.46, h * 0.92, w * 0.5, h * 0.92)
+      g.bezierCurveTo(w * 0.55, h * 0.92, w * 0.57, h * 0.96, w * 0.65, h * 0.97)
+      g.bezierCurveTo(w * 0.76, h * 0.98, w * 0.88, h * 0.82, w * 0.93, h * 0.7)
+      g.bezierCurveTo(w * 0.76, h * 0.62, w * 0.74, h * 0.42, w * 0.88, h * 0.34)
+      g.bezierCurveTo(w * 0.8, h * 0.25, w * 0.64, h * 0.24, w * 0.5, h * 0.33)
+      g.fill()
+      g.beginPath()
+      g.moveTo(w * 0.5, h * 0.26)
+      g.bezierCurveTo(w * 0.49, h * 0.13, w * 0.58, h * 0.04, w * 0.7, h * 0.02)
+      g.bezierCurveTo(w * 0.71, h * 0.15, w * 0.62, h * 0.24, w * 0.5, h * 0.26)
+      g.fill()
+    },
+  })
+  return M.map(`apple-logo:${key}`, tex, { transparent: true, roughness: 0.12, metalness: 0.3 })
+}
+
+export function IPhonePro({ size = 'max', color = 'deepblue' }) {
+  const S = PRO_SIZES[size] ?? PRO_SIZES.max
+  const C = PRO_COLORS[color] ?? PRO_COLORS.deepblue
+  const { w, h, d, r } = S
+  const k = w / 78 // camerele și panoul se scalează cu lățimea
+  const bezel = 1.45
+  const plH = 47 * k // înălțimea platoului
+  const plT = 1.7 // cât iese platoul din spate
+
+  const geo = useMemo(() => {
+    const sw = w - bezel * 2
+    const sh = h - bezel * 2
+    const pw = w - 8.4
+    const ph = h - plH - 9
+    return {
+      body: extrude(roundRect(w, h, r), d, 1.6, 6),
+      glass: new THREE.ShapeGeometry(roundRect(w - 0.8, h - 0.8, r - 0.4), 32),
+      screen: planarUV(new THREE.ShapeGeometry(roundRect(sw, sh, r - bezel), 32), sw, sh),
+      plateau: extrude(plateauShape(w - 0.6, plH, r - 0.3, 4.5), plT, 0.8, 5),
+      panel: new THREE.ShapeGeometry(roundRect(pw, ph, 8), 24),
+      ph,
+      sw,
+      sh,
+    }
+  }, [w, h, d, r, plH])
+
+  // poziții măsurate pe poza oficială (mm de la colțul din stânga-sus, privit din spate)
+  const lenses = useMemo(() => {
+    const at = (x, y) => [w / 2 - x * k, h / 2 - y * k]
+    return [at(16.4, 14.7), at(16.4, 36), at(36, 25.4)]
+  }, [w, h, k])
+  const back = -d / 2 - plT // fața platoului
+  const housings = useMemo(() => lenses.map(([x, y]) => [x, y, back - 1.2, 8.4 * k, 2.4]), [lenses, back, k])
+  const blackRing = useMemo(() => lenses.map(([x, y]) => [x, y, back - 1.3, 7 * k, 2.6]), [lenses, back, k])
+  const lensGlass = useMemo(() => lenses.map(([x, y]) => [x, y, back - 1.35, 4.6 * k, 2.7]), [lenses, back, k])
+  const lensEye = useMemo(() => lenses.map(([x, y]) => [x, y, back - 1.4, 2.2 * k, 2.8]), [lenses, back, k])
+  const flash = useMemo(() => [[w / 2 - 64.5 * k, h / 2 - 14 * k, back - 0.2, 3.6 * k, 0.6]], [w, h, k, back])
+  const lidar = useMemo(() => [[w / 2 - 64 * k, h / 2 - 36 * k, back - 0.2, 3.3 * k, 0.6]], [w, h, k, back])
+  const mic = useMemo(() => [[w / 2 - 63 * k, h / 2 - 25.5 * k, back - 0.1, 0.55, 0.4]], [w, h, k, back])
+  const grill = useMemo(() => {
+    const out = []
+    for (let i = 0; i < 7; i++) out.push([-w * 0.3 + i * 2.4, -h / 2 - 0.7, 0, 1.2, 1, 1.2], [w * 0.3 - i * 2.4, -h / 2 - 0.7, 0, 1.2, 1, 1.2])
+    return out
+  }, [w, h])
+
+  const bodyMat = M.metal(C.body, 0.38)
+  const plateauMat = M.metal(C.body, 0.32)
+  const panelMat = gloss(C.glass, 0.62, 0.15)
+  const screenMat = ribbonWallpaper(size, 700, Math.round((700 * geo.sh) / geo.sw))
+  const logoMat = appleLogo(color, C.logo)
+  const side = w / 2 + 1.4
+  return (
+    <group>
+      <mesh geometry={geo.body} material={bodyMat} />
+      {/* fața: sticlă neagră, ecranul cu panglici, Dynamic Island */}
+      <mesh geometry={geo.glass} material={glassBlack()} position-z={d / 2 + 0.02} />
+      <mesh geometry={geo.screen} material={screenMat} position-z={d / 2 + 0.05} />
+      <Box size={[20 * k, 6.2 * k, 0.2]} r={3 * k} mat={M.plastic('#000', 0.15)} position={[0, h / 2 - bezel - 6.2 * k, d / 2 + 0.09]} />
+
+      {/* spatele: platoul camerelor pe toată lățimea și panoul de sticlă mată cu sigla */}
+      <mesh geometry={geo.plateau} material={plateauMat} position={[0, h / 2 - plH / 2 - 0.3, -d / 2 - plT / 2 + 0.2]} />
+      <mesh geometry={geo.panel} material={panelMat} position={[0, -h / 2 + 4.5 + geo.ph / 2, -d / 2 - 0.03]} rotation-y={Math.PI} />
+      <mesh material={logoMat} position={[0, -h / 2 + 4.5 + geo.ph * 0.52, -d / 2 - 0.06]} rotation-y={Math.PI}>
+        <planeGeometry args={[17 * k, 20 * k]} />
+      </mesh>
+
+      {/* camerele: inel gros din aluminiu, inel negru, sticla lentilei și pupila albăstruie */}
+      <Cyls mat={M.metal(C.ring, 0.26)} items={housings} />
+      <Cyls mat={M.plastic('#07080b', 0.1)} items={blackRing} />
+      <Cyls mat={gloss('#0b0f1a', 0.05, 0.4)} items={lensGlass} />
+      <Cyls mat={M.metal('#2a3a66', 0.08)} items={lensEye} />
+      <Cyls mat={M.plastic('#f2ead8', 0.25)} items={flash} />
+      <Cyls mat={M.plastic('#0a0a0c', 0.2)} items={lidar} />
+      <Cyls mat={M.plastic('#050505', 0.6)} items={mic} />
+
+      {/* butoanele: Action și volum în stânga, pornire și Camera Control (safir) în dreapta */}
+      <Box size={[1.4, 7, d * 0.38]} r={0.6} mat={bodyMat} position={[-side, h / 2 - 28 * k, 0]} />
+      <Box size={[1.4, 10, d * 0.38]} r={0.6} mat={bodyMat} position={[-side, h / 2 - 42 * k, 0]} />
+      <Box size={[1.4, 10, d * 0.38]} r={0.6} mat={bodyMat} position={[-side, h / 2 - 55 * k, 0]} />
+      <Box size={[1.4, 17, d * 0.38]} r={0.6} mat={bodyMat} position={[side, h / 2 - 45 * k, 0]} />
+      <Box size={[1.2, 9, d * 0.42]} r={0.6} mat={gloss('#1a1c22', 0.08, 0.3)} position={[side - 0.1, -h * 0.12, 0]} />
+
+      <Box size={[9, 1.4, 3.3]} r={0.6} mat={M.plastic('#050505', 0.6)} position={[0, -h / 2 - 0.55, 0]} />
+      <Boxes mat={M.plastic('#050505', 0.7)} items={grill} />
+    </group>
+  )
+}
